@@ -1,0 +1,52 @@
+:root {
+    --bs-primary: #f25c05;
+    /* Naranja fuerte */
+    --bs-primary-active: #d95204;
+    /* Naranja oscuro para el hover */
+    --bs-primary-light: #fff2ec;
+    /* Naranja muy clarito para fondos suaves */
+    --bs-text-dark: #3f4254;
+    /* Gris oscuro para textos (como en Timefox) */
+    --bs-body-bg: #f4f6f9;
+    /* Fondo gris claro de la aplicación */
+}
+
+/* Forzamos a los botones primarios a usar el nuevo naranja */
+.btn-primary {
+    background-color: var(--bs-primary) !important;
+    border-color: var(--bs-primary) !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:hover {
+    background-color: var(--bs-primary-active) !important;
+    border-color: var(--bs-primary-active) !important;
+}
+
+/* Textos y fondos claros */
+.text-primary {
+    color: var(--bs-primary) !important;
+}
+
+.bg-light-primary {
+    background-color: var(--bs-primary-light) !important;
+    color: var(--bs-primary) !important;
+}
+
+.btn-light-primary {
+    background-color: var(--bs-primary-light) !important;
+    color: var(--bs-primary) !important;
+}
+
+.btn-light-primary:hover {
+    background-color: var(--bs-primary) !important;
+    color: #ffffff !important;
+}
+
+/* Estilo limpio para las tarjetas estilo TimeFox */
+.timefox-card {
+    border-radius: 12px;
+    border: 1px solid #ebedf3;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.03) !important;
+    background-color: #ffffff;
+}
