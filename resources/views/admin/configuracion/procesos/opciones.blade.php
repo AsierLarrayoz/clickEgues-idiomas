@@ -59,43 +59,35 @@
                             <span class="text-muted fs-8 fw-semibold ms-3">
                                 <i class="ki-outline ki-messages fs-6 me-1"></i> {{ $opcion->comentarios_count }} {{ __('comentarios') }}
                             </span>
-                            </div>
-                            
-                            <h4 class="fw-bold text-gray-800 m-0 fs-5 mb-1">
-                                {{ $opcion->getTranslation('titulo', app()->getLocale()) }}
-                            </h4>
-                            <div class="text-muted fs-7 text-truncate" style="max-width: 800px;">
-                                {{ strip_tags($opcion->getTranslation('descripcion', app()->getLocale())) }}
-                            </div>
                         </div>
+                        
+                        <h4 class="fw-bold text-gray-800 m-0 fs-5 mb-1">
+                            {{ $opcion->getTranslation('titulo', app()->getLocale()) }}
+                        </h4>
+                        <div class="text-muted fs-7 text-truncate" style="max-width: 800px;">
+                            {{ strip_tags($opcion->getTranslation('descripcion', app()->getLocale())) }}
+                        </div>
+                    </div>
 
-                        {{-- Acciones --}}
-                        <div class="d-flex gap-2 flex-shrink-0">
-                            {{-- Botón Editar --}}
-                            <button type="button" class="btn btn-icon btn-light-warning btn-sm rounded-2" data-bs-toggle="modal" data-bs-target="#modal_editar_opcion_{{ $opcion->id }}" title="{{ __('Editar') }}">
-                                <i class="ki-outline ki-pencil fs-5"></i>
-                            </button>
-                            
-                            {{-- Botón de Validar (Solo si es borrador y la hizo un ciudadano) --}}
-                            @if($opcion->estado === 'borrador' && $opcion->esCiudadana())
-                                <form action="{{ route('admin.configuracion.participacion.procesos.opciones.validar', [$proceso->id, $opcion->id]) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('PUT')
-                                    <button type="submit" class="btn btn-icon btn-light-success btn-sm rounded-2" title="{{ __('Validar y Publicar') }}">
-                                        <i class="ki-outline ki-check fs-5"></i>
-                                    </button>
-                                </form>
-                            @endif
-
-                            {{-- Botón de Eliminar (El que ya tenías) --}}
-                            <form action="{{ route('admin.configuracion.participacion.procesos.opciones.destroy', [$proceso->id, $opcion->id]) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('¿Seguro que quieres borrar esta opción? Se borrarán también sus comentarios.') }}')">
+                    {{-- Acciones --}}
+                    <div class="d-flex gap-2 flex-shrink-0">
+                        {{-- Botón Editar --}}
+                        <button type="button" class="btn btn-icon btn-light-warning btn-sm rounded-2" data-bs-toggle="modal" data-bs-target="#modal_editar_opcion_{{ $opcion->id }}" title="{{ __('Editar') }}">
+                            <i class="ki-outline ki-pencil fs-5"></i>
+                        </button>
+                        
+                        {{-- Botón de Validar (Solo si es borrador y la hizo un ciudadano) --}}
+                        @if($opcion->estado === 'borrador' && $opcion->esCiudadana())
+                            <form action="{{ route('admin.configuracion.participacion.procesos.opciones.validar', [$proceso->id, $opcion->id]) }}" method="POST" class="d-inline">
                                 @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-icon btn-light-danger btn-sm rounded-2" title="{{ __('Eliminar') }}">
-                                    <i class="ki-outline ki-trash fs-5"></i>
+                                @method('PUT')
+                                <button type="submit" class="btn btn-icon btn-light-success btn-sm rounded-2" title="{{ __('Validar y Publicar') }}">
+                                    <i class="ki-outline ki-check fs-5"></i>
                                 </button>
                             </form>
-                        </div>
+                        @endif
+
+                        {{-- Botón de Eliminar --}}
                         <form action="{{ route('admin.configuracion.participacion.procesos.opciones.destroy', [$proceso->id, $opcion->id]) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('¿Seguro que quieres borrar esta opción? Se borrarán también sus comentarios.') }}')">
                             @csrf
                             @method('DELETE')
@@ -208,7 +200,9 @@
         </div>
     </div>
 </div>
-{{-- Modal Editar Opción (Se genera uno por cada tarjeta) --}}
+
+{{-- Modales Editar Opción (Se genera uno por cada tarjeta) --}}
+@foreach($opciones as $opcion)
 <div class="modal fade" id="modal_editar_opcion_{{ $opcion->id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow rounded-4">
@@ -256,6 +250,8 @@
         </div>
     </div>
 </div>
+@endforeach
+
 @endsection
 
 @section('scripts')
