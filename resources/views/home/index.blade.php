@@ -13,25 +13,58 @@
                     <div class="container-xxl">
                         <h2 class="fw-bolder text-dark mb-7">{{__('Servicios')}}</h2>
                         <div class="row g-10 mb-15">
-                            @foreach($accesos as $acceso)
                             <div class="col-md-4">
                                 <div class="card timefox-card hoverable h-100">
                                     <div class="card-body d-flex flex-column">
                                         <h3 class="card-title fw-bolder text-dark fs-2 mb-4">
-                                            <!--{{ $acceso->icono }}--> {{ __($acceso->titulo) }}
+                                             {{ __('Participación') }}
                                         </h3>
                                         <p class="text-gray-600 fw-semibold flex-grow-1">
-                                            {{ __($acceso->descripcion) }}
+                                            {{ __('Procesos de participacion') }}
                                         </p>
                                         
-                                        <a href="{{ ($acceso->ruta_url !== '#' && Route::has($acceso->ruta_url)) ? route($acceso->ruta_url) : '#' }}" class="btn btn-light-primary btn-sm mt-3 align-self-start">
+                                        <a href="{{  route('participacion.index') }}" class="btn btn-light-primary btn-sm mt-3 align-self-start">
                                             {{ __('Acceder') }}
                                         </a>
                                     </div>
                                 </div>
                             </div>
-                            @endforeach
+                            <div class="col-md-4">
+                                <div class="card timefox-card hoverable h-100">
+                                    <div class="card-body d-flex flex-column">
+                                        <h3 class="card-title fw-bolder text-dark fs-2 mb-4">
+                                             {{ __('Incidencias') }}
+                                        </h3>
+                                        <p class="text-gray-600 fw-semibold flex-grow-1">
+                                            {{ __('Notifica incidencias')}}
+                                        </p>
+                                        
+                                        <a href="{{ route('incidencias.create') }}" class="btn btn-light-primary btn-sm mt-3 align-self-start">
+                                            {{ __('Acceder') }}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card timefox-card hoverable h-100">
+                                    <div class="card-body d-flex flex-column">
+                                        <h3 class="card-title fw-bolder text-dark fs-2 mb-4">
+                                             {{ __('Reservas') }}
+                                        </h3>
+                                        <p class="text-gray-600 fw-semibold flex-grow-1">
+                                            {{ __('Reservas de espacios') }}
+                                        </p>
+                                        
+                                        <a href="{{ route('reservas.espacios.index')}}" class="btn btn-light-primary btn-sm mt-3 align-self-start">
+                                            {{ __('Acceder') }}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+
                         </div>
+                        
 
                         <h2 class="fw-bolder text-dark mb-7">{{__('Últimas Noticias')}}</h2>
                         <div class="row g-10">
