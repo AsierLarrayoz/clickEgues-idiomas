@@ -32,8 +32,15 @@ class TraduccionesController extends Controller
             $registros = $claseModelo::all();
 
             foreach ($registros as $registro) {
-                // Recorremos los campos traducibles (ej: nombre, descripcion)
-                foreach ($registro->translatable as $campo) {
+
+                // 💡 EL SALVAVIDAS: 
+                // Usamos el método oficial de Spatie si existe, o un array vacío si falla algo.
+                $camposTraducibles = method_exists($registro, 'getTranslatableAttributes')
+                    ? $registro->getTranslatableAttributes()
+                    : ($registro->translatable ?? []);
+
+                // Recorremos los campos traducibles seguros
+                foreach ($camposTraducibles as $campo) {
                     $traducciones = $registro->getTranslations($campo); // Crudo
 
                     // Comprobamos cada uno de los idiomas soportados
