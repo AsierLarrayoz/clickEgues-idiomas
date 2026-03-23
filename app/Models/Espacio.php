@@ -4,7 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
-use App\Traits\Auditable; // Si sigues usando tu trait para logs
+use App\Traits\Auditable;
+use Illuminate\Support\Facades\Storage;
 
 class Espacio extends Model
 {
@@ -15,6 +16,7 @@ class Espacio extends Model
 
     protected $fillable = [
         'nombre',
+        'foto',
         'descripcion',
         'duracion_slot_minutos',
         'max_slots_reserva',
@@ -41,5 +43,14 @@ class Espacio extends Model
     public function reservas()
     {
         return $this->hasMany(Reserva::class);
+    }
+    public function getFotoUrlAttribute()
+    {
+        if ($this->foto && Storage::disk('public')->exists($this->foto)) {
+            return Storage::url($this->foto);
+        }
+
+        $nombre = urlencode($this->getTranslation('nombre', 'es') ?? 'Espacio');
+        return "https://ui-avatars.com/api/?name={$nombre}&background=E9F3FF&color=009ef7&size=150&bold=true";
     }
 }

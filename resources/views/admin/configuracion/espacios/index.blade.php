@@ -1,5 +1,19 @@
 @extends('layout.app')
 
+@section('styles')
+<style>
+    /* Imagen por defecto si no tienen foto */
+    .image-input-placeholder {
+        background-image: url('{{ asset("assets/media/svg/files/blank-image.svg") }}');
+        background-position: center;
+        background-size: cover;
+    }
+    [data-bs-theme="dark"] .image-input-placeholder {
+        background-image: url('{{ asset("assets/media/svg/files/blank-image-dark.svg") }}');
+    }
+</style>
+@endsection
+
 @section('content')
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-7">
@@ -34,11 +48,18 @@
                     @forelse($espacios as $espacio)
                     <tr class="border-bottom border-gray-100">
                         <td class="px-5 py-4">
-                            <div class="fw-bold text-gray-800 fs-6">{{ $espacio->getTranslation('nombre', app()->getLocale()) }}</div>
-                            <div class="text-muted fs-8 d-none d-md-block">{{ Str::limit($espacio->getTranslation('descripcion', app()->getLocale()), 60) }}</div>
+                            <div class="d-flex align-items-center">
+                                {{-- FOTO DEL ESPACIO --}}
+                                <div class="symbol symbol-50px symbol-circle me-3">
+                                    <img src="{{ $espacio->foto_url }}" alt="{{ $espacio->getTranslation('nombre', app()->getLocale()) }}" class="object-fit-cover">
+                                </div>
+                                <div class="d-flex flex-column">
+                                    <div class="fw-bold text-gray-800 fs-6">{{ $espacio->getTranslation('nombre', app()->getLocale()) }}</div>
+                                    <div class="text-muted fs-8 d-none d-md-block">{{ Str::limit($espacio->getTranslation('descripcion', app()->getLocale()), 60) }}</div>
+                                </div>
+                            </div>
                         </td>
                         
-                        {{-- Resumen de las reglas matemáticas que configuró el Admin --}}
                         <td class="py-4 d-none d-md-table-cell text-muted">
                             <div class="d-flex flex-column gap-1 fs-8">
                                 <span><i class="ki-outline ki-clock text-gray-500 me-1"></i> {{ __('Slots de') }} <strong>{{ $espacio->duracion_slot_minutos }} min</strong></span>
@@ -59,8 +80,9 @@
                                     class="btn btn-sm btn-light-primary rounded-2 px-3" title="{{ __('Gestionar Calendario') }}">
                                     <i class="ki-outline ki-calendar fs-5"></i> {{ __('Horarios') }}
                                 </a>
+                                {{-- Pasamos la fotoUrl al Javascript --}}
                                 <button class="btn btn-sm btn-light-warning rounded-2 btn-icon"
-                                    onclick="editEspacio({{ $espacio }}, {{ json_encode($espacio->getTranslations('nombre')) }}, {{ json_encode($espacio->getTranslations('descripcion')) }})"
+                                    onclick="editEspacio({{ $espacio }}, {{ json_encode($espacio->getTranslations('nombre')) }}, {{ json_encode($espacio->getTranslations('descripcion')) }}, '{{ $espacio->foto_url }}')"
                                     title="{{ __('Editar') }}">
                                     <i class="ki-outline ki-pencil fs-5"></i>
                                 </button>
@@ -88,17 +110,44 @@
     </div>
 </div>
 
-{{-- Modal Nuevo --}}
+{{-- ========================================== --}}
+{{-- MODAL: NUEVO ESPACIO --}}
+{{-- ========================================== --}}
 <div class="modal fade" id="modal_nuevo_espacio" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow rounded-4">
-            <form action="{{ route('admin.configuracion.espacios.store') }}" method="POST">
+            <form action="{{ route('admin.configuracion.espacios.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header border-bottom px-7 py-5">
                     <h5 class="modal-title fw-bold text-gray-900">{{ __('Añadir Nuevo Espacio') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body px-7 py-6">
+                    
+                    {{-- GESTOR DE FOTO --}}
+                    <div class="mb-7 text-center">
+                        <label class="form-label fw-semibold fs-7 d-block mb-3">{{ __('Foto del Espacio') }}</label>
+                        <div class="image-input image-input-outline image-input-placeholder image-input-empty rounded-4" data-kt-image-input="true">
+                            <div class="image-input-wrapper w-150px h-150px rounded-4"></div>
+                            
+                            <label class="btn btn-icon btn-circle btn-active-color-primary w-30px h-30px bg-body shadow" data-kt-image-input-action="change" data-bs-toggle="tooltip" title="{{ __('Subir foto') }}">
+                                <i class="ki-outline ki-pencil fs-6"></i>
+                                <input type="file" name="foto" accept=".png, .jpg, .jpeg, .webp" />
+                                <input type="hidden" name="avatar_remove" />
+                            </label>
+                            
+                            <span class="btn btn-icon btn-circle btn-active-color-primary w-30px h-30px bg-body shadow" data-kt-image-input-action="cancel" data-bs-toggle="tooltip" title="{{ __('Cancelar') }}">
+                                <i class="ki-outline ki-cross fs-3"></i>
+                            </span>
+                            
+                            <span class="btn btn-icon btn-circle btn-active-color-primary w-30px h-30px bg-body shadow" data-kt-image-input-action="remove" data-bs-toggle="tooltip" title="{{ __('Eliminar foto') }}">
+                                <i class="ki-outline ki-cross fs-3"></i>
+                            </span>
+                        </div>
+                        <div class="text-muted fs-8 mt-2">{{ __('Formatos: png, jpg, webp. Máx 2MB.') }}</div>
+                    </div>
+                    
+                    {{-- Resto de campos (Nombres, configuración...) --}}
                     @include('admin.configuracion.espacios.modales.form_fields')
                 </div>
                 <div class="modal-footer border-top px-7 py-5 gap-2">
@@ -110,17 +159,44 @@
     </div>
 </div>
 
-{{-- Modal Editar --}}
+{{-- ========================================== --}}
+{{-- MODAL: EDITAR ESPACIO --}}
+{{-- ========================================== --}}
 <div class="modal fade" id="modal_editar_espacio" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow rounded-4">
-            <form id="form_editar_espacio" method="POST">
+            <form id="form_editar_espacio" method="POST" enctype="multipart/form-data">
                 @csrf @method('PUT')
                 <div class="modal-header border-bottom px-7 py-5">
                     <h5 class="modal-title fw-bold text-gray-900">{{ __('Editar Espacio') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body px-7 py-6">
+                    
+                    {{-- GESTOR DE FOTO --}}
+                    <div class="mb-7 text-center">
+                        <label class="form-label fw-semibold fs-7 d-block mb-3">{{ __('Foto del Espacio') }}</label>
+                        <div class="image-input image-input-outline image-input-placeholder rounded-4" data-kt-image-input="true">
+                            <div class="image-input-wrapper w-150px h-150px rounded-4"></div>
+                            
+                            <label class="btn btn-icon btn-circle btn-active-color-primary w-30px h-30px bg-body shadow" data-kt-image-input-action="change" data-bs-toggle="tooltip" title="{{ __('Cambiar foto') }}">
+                                <i class="ki-outline ki-pencil fs-6"></i>
+                                <input type="file" name="foto" accept=".png, .jpg, .jpeg, .webp" />
+                                <input type="hidden" name="avatar_remove" />
+                            </label>
+                            
+                            <span class="btn btn-icon btn-circle btn-active-color-primary w-30px h-30px bg-body shadow" data-kt-image-input-action="cancel" data-bs-toggle="tooltip" title="{{ __('Cancelar') }}">
+                                <i class="ki-outline ki-cross fs-3"></i>
+                            </span>
+                            
+                            <span class="btn btn-icon btn-circle btn-active-color-primary w-30px h-30px bg-body shadow" data-kt-image-input-action="remove" data-bs-toggle="tooltip" title="{{ __('Eliminar foto') }}">
+                                <i class="ki-outline ki-cross fs-3"></i>
+                            </span>
+                        </div>
+                        <div class="text-muted fs-8 mt-2">{{ __('Formatos: png, jpg, webp. Máx 2MB.') }}</div>
+                    </div>
+                    
+                    {{-- Resto de campos (Nombres, configuración...) --}}
                     @include('admin.configuracion.espacios.modales.form_fields', ['prefix' => 'edit_'])
                 </div>
                 <div class="modal-footer border-top px-7 py-5 gap-2">
@@ -136,10 +212,32 @@
 
 @section('scripts')
 <script>
-    function editEspacio(espacio, nombres, descripciones) {
+    function editEspacio(espacio, nombres, descripciones, fotoUrl) {
         document.getElementById('form_editar_espacio').action = `/admin/configuracion/espacios/${espacio.id}`;
 
-        // Textos multi-idioma
+        // 1. INYECTAR LA FOTO EN EL MODAL
+        const formEditar = document.getElementById('form_editar_espacio');
+        const imageWrapper = formEditar.querySelector('.image-input-wrapper');
+        const imageInputContainer = formEditar.querySelector('.image-input');
+        const removeInput = formEditar.querySelector('input[name="avatar_remove"]');
+
+        if (imageWrapper && imageInputContainer) {
+            // Ponemos la imagen actual como fondo
+            imageWrapper.style.backgroundImage = `url('${fotoUrl}')`;
+            
+            // Verificamos si la imagen es el "blank.svg" por defecto o si de verdad tiene foto
+            // Esto lo sabemos si 'espacio.foto' en base de datos tiene algo (no nulo)
+            if (espacio.foto) {
+                imageInputContainer.classList.remove('image-input-empty');
+            } else {
+                imageInputContainer.classList.add('image-input-empty');
+            }
+        }
+        
+        // Resetear input oculto
+        if (removeInput) removeInput.value = '';
+
+        // 2. TEXTOS MULTIIDIOMA
         Object.entries(nombres).forEach(([codigo, valor]) => {
             const el = document.getElementById(`edit_nombre_${codigo}`);
             if (el) el.value = valor;
@@ -150,13 +248,13 @@
             if (el) el.value = valor;
         });
 
-        // Nuevos campos de configuración
+        // 3. CAMPOS NUMÉRICOS
         document.getElementById('edit_duracion_slot_minutos').value = espacio.duracion_slot_minutos;
         document.getElementById('edit_max_slots_reserva').value = espacio.max_slots_reserva;
         document.getElementById('edit_antelacion_minima_horas').value = espacio.antelacion_minima_horas;
         document.getElementById('edit_dias_visibles_futuro').value = espacio.dias_visibles_futuro;
 
-        // Estado activo
+        // 4. ESTADO
         document.getElementById('edit_is_active').checked = !!espacio.is_active;
 
         new bootstrap.Modal('#modal_editar_espacio').show();

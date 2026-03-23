@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\{ProcesoParticipacion, ParticipanteProceso, OpcionProceso, ComentarioProceso};
 use Illuminate\View\View;
+use Carbon\Carbon;
+
 
 class EstadisticasProcesosController extends Controller
 {
@@ -26,7 +28,7 @@ class EstadisticasProcesosController extends Controller
             ->orderBy('dia', 'ASC')
             ->get();
 
-        $fechasGrafico = $votosPorDia->pluck('dia')->map(fn($d) => \Carbon\Carbon::parse($d)->format('d/m'))->toArray();
+        $fechasGrafico = $votosPorDia->pluck('dia')->map(fn($d) => Carbon::parse($d)->format('d/m'))->toArray();
         $totalesGrafico = $votosPorDia->pluck('total')->toArray();
 
         return view('admin.configuracion.procesos.estadisticas.global', compact(

@@ -28,18 +28,19 @@
             transform: translateY(0);
             opacity: 1;
         }
+        
+        /* Efectos para la foto */
+        .hover-opacity-100:hover { opacity: 1 !important; }
+        .transition-300 { transition: all 0.3s ease; }
     </style>
 @endsection
 
 @section('content')
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-7">
     <div>
-        <h1 class="fw-bold text-gray-900 mb-1 fs-2">{{ __('Reservar:') }} {{ $espacio->getTranslation('nombre', app()->getLocale()) }}</h1>
-        <div class="text-muted fw-semibold fs-7 d-flex align-items-center flex-wrap gap-4 mt-2">
-            <span class="badge badge-light-primary fw-bold"><i class="ki-outline ki-time me-1 text-primary"></i> {{ __('Slots de') }} {{ $espacio->duracion_slot_minutos }} min</span>
-            <span class="badge badge-light-danger fw-bold"><i class="ki-outline ki-mouse-square me-1 text-danger"></i> {{ __('Máximo') }} {{ $espacio->max_slots_reserva }} {{ __('slots seguidos') }}</span>
-            <span class="badge badge-light-warning fw-bold"><i class="ki-outline ki-calendar-tick me-1 text-warning"></i> {{ __('Antelación mínima:') }} {{ $espacio->antelacion_minima_horas }}h</span>
-            <span class="badge badge-light-success fw-bold"><i class="ki-outline ki-calendar-tick me-1 text-success"></i> {{ __('Antelacion máxima:') }} {{ $espacio->dias_visibles_futuro }} {{ __('días') }}</span>
+        <h1 class="fw-bold text-gray-900 mb-1 fs-2">{{ __('Reservar Espacio') }}</h1>
+        <div class="text-muted fw-semibold fs-7 mt-1">
+            {{ __('Selecciona las horas libres en el calendario para crear tu reserva.') }}
         </div>
     </div>
     <a href="{{ route('reservas.espacios.index') }}" class="btn btn-light rounded-pill d-flex align-items-center gap-2">
@@ -47,17 +48,80 @@
     </a>
 </div>
 
-<div class="alert alert-primary d-flex align-items-center p-5 mb-7 rounded-4">
-    <i class="ki-outline ki-pointer fs-2hx text-primary me-4"></i>
-    <div class="d-flex flex-column">
-        <h4 class="mb-1 text-primary">{{ __('¿Cómo reservar?') }}</h4>
-        <span>{{ __('Haz clic en un bloque verde. Si quieres más tiempo, haz clic en el siguiente bloque contiguo.') }}</span>
-    </div>
-</div>
+<div class="row g-6">
+    {{-- COLUMNA IZQUIERDA: TARJETA DEL ESPACIO --}}
+    <div class="col-lg-4 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-sticky" style="top: 20px;">
+            
+            {{-- Foto del espacio (Clica para ampliar) --}}
+            <div class="d-block w-100 position-relative" style="height: 200px; cursor: pointer;" onclick="abrirVisor('{{ $espacio->foto_url }}', '{{ addslashes($espacio->getTranslation('nombre', app()->getLocale())) }}')">
+                <div class="position-absolute top-0 w-100 h-100" style="background-image: url('{{ $espacio->foto_url }}'); background-position: center; background-size: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+                <div class="position-absolute top-0 w-100 h-100 d-flex justify-content-center align-items-center bg-dark bg-opacity-25 opacity-0 hover-opacity-100 transition-300">
+                    <i class="ki-outline ki-magnifier fs-2x text-white"></i>
+                </div>
+            </div>
 
-<div class="card border-0 shadow-sm rounded-4">
-    <div class="card-body p-6">
-        <div id="calendar"></div>
+            <div class="card-header border-0 pt-6">
+                <div class="card-title m-0 d-flex flex-column">
+                    <h3 class="fw-bold text-gray-900 fs-3">{{ $espacio->getTranslation('nombre', app()->getLocale()) }}</h3>
+                </div>
+            </div>
+            
+            <div class="card-body pb-6">
+                <p class="text-gray-600 fw-semibold fs-6 mb-6">
+                    {{ $espacio->getTranslation('descripcion', app()->getLocale()) ?? __('Sin descripción disponible.') }}
+                </p>
+
+                {{-- Reglas en formato lista vertical para ahorrar espacio --}}
+                <div class="d-flex flex-column gap-3">
+                    <div class="border border-gray-300 border-dashed rounded py-2 px-3 d-flex align-items-center">
+                        <i class="ki-outline ki-time fs-3 text-gray-500 me-3"></i>
+                        <div class="d-flex flex-column">
+                            <span class="text-muted fw-bold fs-8">{{ __('Duración del bloque') }}</span>
+                            <span class="text-gray-900 fw-bold fs-7">{{ $espacio->duracion_slot_minutos }} min</span>
+                        </div>
+                    </div>
+                    <div class="border border-gray-300 border-dashed rounded py-2 px-3 d-flex align-items-center">
+                        <i class="ki-outline ki-mouse-square fs-3 text-gray-500 me-3"></i>
+                        <div class="d-flex flex-column">
+                            <span class="text-muted fw-bold fs-8">{{ __('Límite de reserva') }}</span>
+                            <span class="text-gray-900 fw-bold fs-7">{{ $espacio->max_slots_reserva }} {{ __('bloques seguidos') }}</span>
+                        </div>
+                    </div>
+                    <div class="border border-gray-300 border-dashed rounded py-2 px-3 d-flex align-items-center">
+                        <i class="ki-outline ki-timer fs-3 text-gray-500 me-3"></i>
+                        <div class="d-flex flex-column">
+                            <span class="text-muted fw-bold fs-8">{{ __('Antelación mínima') }}</span>
+                            <span class="text-gray-900 fw-bold fs-7">{{ $espacio->antelacion_minima_horas }}h</span>
+                        </div>
+                    </div>
+                    <div class="border border-gray-300 border-dashed rounded py-2 px-3 d-flex align-items-center">
+                        <i class="ki-outline ki-calendar-tick fs-3 text-gray-500 me-3"></i>
+                        <div class="d-flex flex-column">
+                            <span class="text-muted fw-bold fs-8">{{ __('Visibilidad futura') }}</span>
+                            <span class="text-gray-900 fw-bold fs-7">{{ $espacio->dias_visibles_futuro }} {{ __('días') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- COLUMNA DERECHA: EL CALENDARIO --}}
+    <div class="col-lg-8 col-xl-9">
+        <div class="alert alert-primary d-flex align-items-center p-5 mb-6 rounded-4">
+            <i class="ki-outline ki-pointer fs-2hx text-primary me-4"></i>
+            <div class="d-flex flex-column">
+                <h4 class="mb-1 text-primary">{{ __('¿Cómo reservar?') }}</h4>
+                <span>{{ __('Haz clic en un bloque verde. Si quieres más tiempo, haz clic en el siguiente bloque contiguo.') }}</span>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-6">
+                <div id="calendar"></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -105,12 +169,37 @@
         </div>
     </div>
 </div>
+
+{{-- MODAL VISOR DE IMAGEN --}}
+<div class="modal fade" id="modal_visor_imagen" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content bg-transparent border-0 shadow-none">
+            <div class="modal-header border-0 justify-content-end p-0 mb-3">
+                <button type="button" class="btn btn-icon btn-color-white bg-dark bg-opacity-25 hover-bg-opacity-50 w-40px h-40px rounded-circle" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="ki-outline ki-cross fs-2"></i>
+                </button>
+            </div>
+            <div class="modal-body p-0 text-center">
+                <img id="visor_img_src" src="" class="img-fluid rounded-4 shadow-lg" style="max-height: 80vh;" alt="Vista ampliada">
+                <h3 id="visor_img_titulo" class="text-white mt-4 fw-bold" style="text-shadow: 0 2px 4px rgba(0,0,0,0.5);"></h3>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @section('scripts')
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
 <script>
-    let selectedSlots = []; // Array para guardar los slots que el usuario clica
+    // Función para el visor de la foto
+    function abrirVisor(urlImagen, titulo) {
+        document.getElementById('visor_img_src').src = urlImagen;
+        document.getElementById('visor_img_titulo').innerText = titulo;
+        new bootstrap.Modal(document.getElementById('modal_visor_imagen')).show();
+    }
+
+    let selectedSlots = []; 
     const maxSlots = {{ $espacio->max_slots_reserva }};
     let calendar;
 
@@ -124,19 +213,14 @@
         }
     }
 
-    // Botón flotante para abrir el modal final
     document.getElementById('btn_confirmar_seleccion').addEventListener('click', function() {
-        // Ordenamos los slots seleccionados cronológicamente
         selectedSlots.sort((a, b) => a.startTs - b.startTs);
-        
         const firstSlot = selectedSlots[0];
         const lastSlot = selectedSlots[selectedSlots.length - 1];
 
-        // Rellenamos el backend
         document.getElementById('input_start_at').value = firstSlot.startStr.substring(0, 19);
         document.getElementById('input_end_at').value = lastSlot.endStr.substring(0, 19);
         
-        // Rellenamos el UI
         document.getElementById('ui_fecha').innerText = new Date(firstSlot.startStr).toLocaleDateString('{{ app()->getLocale() }}');
         document.getElementById('ui_hora_inicio').innerText = new Date(firstSlot.startStr).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
         document.getElementById('ui_hora_fin').innerText = new Date(lastSlot.endStr).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -153,35 +237,21 @@
         calendar = new FullCalendar.Calendar(calendarEl, {
             locale: '{{ app()->getLocale() }}',
             timeZone: 'local',
-
-            // Definimos la vista de 3 días (Three Day)
             views: {
-                timeGridThreeDay: {
-                    type: 'timeGrid',
-                    duration: { days: 3 },
-                    buttonText: '3 días'
-                },
-                timeGridTwoDay: {
-                    type: 'timeGrid',
-                    duration: { days: 2},
-                    buttonText: '2 días'
-                }
+                timeGridThreeDay: { type: 'timeGrid', duration: { days: 3 }, buttonText: '3 días' },
+                timeGridTwoDay: { type: 'timeGrid', duration: { days: 2 }, buttonText: '2 días' }
             },
-
             headerToolbar: {
                 left: 'prev,next today',
                 center: 'title',
                 right: esMovil ? 'timeGridTwoDay,timeGridDay' : 'timeGridWeek,timeGridThreeDay,timeGridDay'
             },
-
             initialView: esMovil ? 'timeGridThreeDay' : 'timeGridWeek',
             slotMinTime: '{{ $minTime }}',
             slotMaxTime: '{{ $maxTime }}',
             allDaySlot: false,
             slotDuration: slotDurationConfig,
-            
             events: '{{ route("reservas.disponibilidad", $espacio) }}',
-            
             eventDidMount: function(info) {
                 const isSelected = selectedSlots.some(s => s.id === info.event.id);
                 if (isSelected) {
@@ -191,9 +261,7 @@
                     if (textMain) textMain.style.color = '#ffffff';
                 }
             },
-            
             selectable: false, 
-
             eventClick: function(info) {
                 const props = info.event.extendedProps;
                 if (!props.is_available) return;
@@ -201,7 +269,6 @@
                 const slotId = info.event.id;
                 const existingIndex = selectedSlots.findIndex(s => s.id === slotId);
 
-                // ACCIÓN 1: DESELECCIONAR
                 if (existingIndex > -1) {
                     selectedSlots.splice(existingIndex, 1);
                     info.event.setProp('color', '#e8fff3'); 
@@ -225,9 +292,7 @@
                             Swal.fire({ icon: 'info', title: 'Selección reiniciada', text: 'Has roto la continuidad de las horas. Vuelve a seleccionar.', timer: 2000, showConfirmButton: false });
                         }
                     }
-                } 
-                // ACCIÓN 2: SELECCIONAR
-                else {
+                } else {
                     if (selectedSlots.length >= maxSlots) {
                         Swal.fire({ icon: 'error', title: 'Límite alcanzado', text: `No puedes reservar más de ${maxSlots} slots.`, confirmButtonText: 'Entendido', customClass: { confirmButton: 'btn btn-primary' } });
                         return;
@@ -239,23 +304,18 @@
                         const latestEnd = selectedSlots[selectedSlots.length - 1].endTs;
 
                         if (props.timestamp_end !== earliestStart && props.timestamp_start !== latestEnd) {
-                            Swal.fire({ icon: 'warning', title: 'Selección inválida', text: 'Los horarios deben ser consecutivos (uno detrás de otro).', confirmButtonText: 'Entendido', customClass: { confirmButton: 'btn btn-primary' } });
+                            Swal.fire({ icon: 'warning', title: 'Selección inválida', text: 'Los horarios deben ser consecutivos.', confirmButtonText: 'Entendido', customClass: { confirmButton: 'btn btn-primary' } });
                             return;
                         }
                     }
 
                     selectedSlots.push({
-                        id: slotId,
-                        startTs: props.timestamp_start,
-                        endTs: props.timestamp_end,
-                        startStr: info.event.startStr,
-                        endStr: info.event.endStr
+                        id: slotId, startTs: props.timestamp_start, endTs: props.timestamp_end, startStr: info.event.startStr, endStr: info.event.endStr
                     });
 
                     info.event.setProp('color', '#009ef7');
                     info.event.setProp('textColor', '#ffffff');
                 }
-
                 refreshButtonUI();
             }
         });

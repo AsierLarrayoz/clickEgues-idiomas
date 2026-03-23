@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Espacio;
 use App\Models\HorarioEspacio;
 use App\Models\BloqueoEspacio;
-use App\Models\Reserva;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class ConfiguracionEspaciosController extends Controller
 {
@@ -29,18 +29,22 @@ class ConfiguracionEspaciosController extends Controller
         return view('admin.configuracion.espacios.index', compact('espacios', 'idiomas'));
     }
 
+
+
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nombre' => 'required|array', // Array para Spatie Translations
+            'nombre' => 'required|array',
             'descripcion' => 'nullable|array',
             'duracion_slot_minutos' => 'required|integer|min:5',
             'max_slots_reserva' => 'required|integer|min:1',
             'antelacion_minima_horas' => 'required|integer|min:0',
             'dias_visibles_futuro' => 'required|integer|min:1',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Validación de imagen
         ]);
 
-        Espacio::create([
+        $data = [
             'nombre' => $validated['nombre'],
             'descripcion' => $validated['descripcion'] ?? null,
             'duracion_slot_minutos' => $validated['duracion_slot_minutos'],
@@ -48,7 +52,13 @@ class ConfiguracionEspaciosController extends Controller
             'antelacion_minima_horas' => $validated['antelacion_minima_horas'],
             'dias_visibles_futuro' => $validated['dias_visibles_futuro'],
             'is_active' => $request->has('is_active'),
-        ]);
+        ];
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('espacios', 'public');
+        }
+
+        Espacio::create($data);
 
         return back()->with('success', __('Espacio creado correctamente.'));
     }
@@ -62,9 +72,10 @@ class ConfiguracionEspaciosController extends Controller
             'max_slots_reserva' => 'required|integer|min:1',
             'antelacion_minima_horas' => 'required|integer|min:0',
             'dias_visibles_futuro' => 'required|integer|min:1',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        $espacio->update([
+        $data = [
             'nombre' => $validated['nombre'],
             'descripcion' => $validated['descripcion'] ?? null,
             'duracion_slot_minutos' => $validated['duracion_slot_minutos'],
@@ -72,7 +83,23 @@ class ConfiguracionEspaciosController extends Controller
             'antelacion_minima_horas' => $validated['antelacion_minima_horas'],
             'dias_visibles_futuro' => $validated['dias_visibles_futuro'],
             'is_active' => $request->has('is_active'),
-        ]);
+        ];
+
+        if ($request->hasFile('foto')) {
+            if ($espacio->foto) {
+                Storage::disk('public')->delete($espacio->foto);
+            }
+            $data['foto'] = $request->file('foto')->store('espacios', 'public');
+        }
+
+        if ($request->input('avatar_remove') == '1' && ! $request->hasFile('foto')) {
+            if ($espacio->foto) {
+                Storage::disk('public')->delete($espacio->foto);
+            }
+            $data['foto'] = null;
+        }
+
+        $espacio->update($data);
 
         return back()->with('success', __('Espacio actualizado correctamente.'));
     }

@@ -14,7 +14,6 @@
     </a>
 </div>
 
-
 <div class="row g-6">
     @php
         $user = auth()->user();
@@ -67,12 +66,21 @@
 
     @forelse($espacios as $espacio)
         <div class="col-md-6 col-xl-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100 hover-elevate-up">
+            <div class="card border-0 shadow-sm rounded-4 h-100 hover-elevate-up overflow-hidden">
+                
+                {{-- NUEVO: IMAGEN DEL ESPACIO (Clica para ampliar) --}}
+                <div class="d-block w-100 position-relative" style="height: 200px; cursor: pointer;" onclick="abrirVisor('{{ $espacio->foto_url }}', '{{ addslashes($espacio->getTranslation('nombre', app()->getLocale())) }}')">
+                    <div class="position-absolute top-0 w-100 h-100" style="background-image: url('{{ $espacio->foto_url }}'); background-position: center; background-size: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+                    
+                    {{-- Icono de lupa flotante (opcional, para indicar que es clicable) --}}
+                    <div class="position-absolute top-0 w-100 h-100 d-flex justify-content-center align-items-center bg-dark bg-opacity-25 opacity-0 hover-opacity-100 transition-300">
+                        <i class="ki-outline ki-magnifier fs-2x text-white"></i>
+                    </div>
+                </div>
+
                 <div class="card-header border-0 pt-6">
                     <div class="card-title m-0 d-flex flex-column">
-                        <div class="d-flex align-items-center bg-light-primary rounded-circle p-3 mb-3" style="width: 50px; height: 50px;">
-                            <i class="ki-outline ki-home fs-2x text-primary m-auto"></i>
-                        </div>
+                        {{-- Hemos quitado el icono ki-home redondito porque ahora la foto es protagonista --}}
                         <h3 class="fw-bold text-gray-900 fs-3">{{ $espacio->getTranslation('nombre', app()->getLocale()) }}</h3>
                     </div>
                 </div>
@@ -133,4 +141,42 @@
         </div>
     @endforelse
 </div>
+
+{{-- NUEVO: MODAL VISOR DE IMAGEN --}}
+<div class="modal fade" id="modal_visor_imagen" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content bg-transparent border-0 shadow-none">
+            <div class="modal-header border-0 justify-content-end p-0 mb-3">
+                <button type="button" class="btn btn-icon btn-color-white bg-dark bg-opacity-25 hover-bg-opacity-50 w-40px h-40px rounded-circle" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="ki-outline ki-cross fs-2"></i>
+                </button>
+            </div>
+            <div class="modal-body p-0 text-center">
+                <img id="visor_img_src" src="" class="img-fluid rounded-4 shadow-lg" style="max-height: 80vh;" alt="Vista ampliada">
+                <h3 id="visor_img_titulo" class="text-white mt-4 fw-bold text-shadow"></h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection
+
+@section('scripts')
+<script>
+    // NUEVO: Función para abrir el modal visor
+    function abrirVisor(urlImagen, titulo) {
+        document.getElementById('visor_img_src').src = urlImagen;
+        document.getElementById('visor_img_titulo').innerText = titulo;
+        
+        var visorModal = new bootstrap.Modal(document.getElementById('modal_visor_imagen'));
+        visorModal.show();
+    }
+</script>
+
+{{-- Pequeños estilos para el efecto hover y sombra en el visor --}}
+<style>
+    .hover-opacity-100:hover { opacity: 1 !important; }
+    .transition-300 { transition: all 0.3s ease; }
+    .text-shadow { text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+</style>
 @endsection
