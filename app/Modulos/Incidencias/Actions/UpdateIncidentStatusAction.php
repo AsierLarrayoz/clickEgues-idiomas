@@ -2,7 +2,7 @@
 
 namespace App\Modulos\Incidencias\Actions;
 
-use App\Models\{Incidencia, HiloIncidencia};
+use App\Modulos\Incidencias\Models\{Incidencia, HiloIncidencia};
 use Illuminate\Support\Facades\{DB, Auth, App};
 
 class UpdateIncidentStatusAction
