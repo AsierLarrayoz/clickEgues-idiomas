@@ -43,6 +43,7 @@
                 </div>
             </div>
         </div>
+        
 
         <!-- Parámetros Incidencias -->
         <div class="col-md-4">
@@ -63,6 +64,7 @@
                 </div>
             </div>
         </div>
+        
 
         <!-- Zonificación GIS -->
         <div class="col-md-4">
@@ -142,6 +144,7 @@
                 </div>
             </div>
         </div>
+        
         <!-- Departaementos -->
         <div class="col-md-4">
             <div class="card timefox-card hover-elevate-up h-100">
@@ -158,8 +161,30 @@
                     <a href="{{ route('admin.configuracion.departamentos.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
                         {{ __('Configurar') }}
                     </a>
+                </div>
             </div>
         </div>
+        <!--Traducciones-->
+        <div class="col-md-4">
+            <div class="card timefox-card hover-elevate-up h-100">
+                <div class="card-body d-flex flex-column p-8">
+                    <div class="symbol symbol-50px mb-5">
+                        <div class="symbol-label bg-light-primary">
+                            <i class="ki-outline ki-data fs-2x text-primary"></i>   
+                        </div>
+                    </div>
+                    <h3 class="fw-bolder text-dark fs-3 mb-2">{{ __('Traducciones') }}</h3>
+                    <p class="text-gray-600 fw-semibold mb-5 flex-grow-1">
+                        {{ __('Completa los textos que faltan en cualquier idioma de la plataforma.') }}
+                    </p>
+                    <a href="{{ route('admin.traducciones.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
+                        {{ __('Configurar') }}
+                    </a>
+            </div>
+        </div>
+
+        
+
         
         
     </div>

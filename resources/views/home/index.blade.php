@@ -29,6 +29,7 @@
                                     </div>
                                 </div>
                             </div>
+                           
                             <div class="col-md-4">
                                 <div class="card timefox-card hoverable h-100">
                                     <div class="card-body d-flex flex-column">
@@ -45,6 +46,7 @@
                                     </div>
                                 </div>
                             </div>
+                            
                             <div class="col-md-4">
                                 <div class="card timefox-card hoverable h-100">
                                     <div class="card-body d-flex flex-column">
@@ -61,6 +63,7 @@
                                     </div>
                                 </div>
                             </div>
+                            
 
 
                         </div>

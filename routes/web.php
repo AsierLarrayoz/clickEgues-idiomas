@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\ConfiguracionProcesosController;
 use App\Http\Controllers\Procesos\ParticipacionController;
 use App\Http\Controllers\Admin\EstadisticasProcesosController;
 use App\Http\Controllers\Reservas\ReservaController;
+use App\Http\Controllers\Admin\TraduccionesController;
 use App\Http\Controllers\Admin\ConfiguracionBloqueosController;
 
 use Illuminate\Support\Facades\App;
@@ -138,6 +139,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/{id}', [GestorIncidenciasController::class, 'show'])->name('show');
             Route::post('/{id}/status', [GestorIncidenciasController::class, 'updateStatus'])->name('update_status');
         });
+        Route::get('/traducciones-pendientes', [TraduccionesController::class, 'index'])->name('traducciones.index');
+        Route::post('/traducciones-pendientes/guardar', [TraduccionesController::class, 'guardarAjax'])->name('traducciones.guardar');
 
         // --- GRUPO: CONFIGURACIÓN GLOBAL DEL SISTEMA ---
         // Solo accesible para super-admin (añadimos el middleware específico aquí)
@@ -212,7 +215,7 @@ Route::middleware('auth')->group(function () {
                 Route::put('/horarios/{horario}', [ConfiguracionEspaciosController::class, 'updateHorario'])->name('horarios.update');
                 Route::delete('/horarios/{horario}', [ConfiguracionEspaciosController::class, 'destroyHorario'])->name('horarios.destroy');
             });
-            Route::resource('bloqueos', \App\Http\Controllers\Admin\ConfiguracionBloqueosController::class)->except(['show', 'create', 'edit']);
+            Route::resource('bloqueos', ConfiguracionBloqueosController::class)->except(['show', 'create', 'edit']);
 
             Route::prefix('participacion')->name('participacion.')->group(function () {
                 Route::resource('procesos', ConfiguracionProcesosController::class);
@@ -234,6 +237,9 @@ Route::middleware('auth')->group(function () {
                 Route::get('/procesos/{proceso}/estadisticas', [EstadisticasProcesosController::class, 'proceso'])
                     ->name('procesos.estadisticas.proceso');
             });
+
+            // Centro de Traducciones Pendientes
+
 
             // (Aquí irán en el futuro la configuración de reservas, zonas GIS, etc.)
         });
