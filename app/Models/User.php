@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Modulos\Asociaciones\Models\Asociacion;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
