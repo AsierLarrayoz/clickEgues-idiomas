@@ -21,6 +21,10 @@ class TraduccionesController extends Controller
             'Proceso Participativo' => \App\Models\ProcesoParticipacion::class,
             'Zonas' => \App\Models\Zona::class,
             'Bloqueos' => \App\Models\BloqueoEspacio::class,
+            'Incidencia' => \App\Models\Incidencia::class,
+            'Asociacion' => \App\Models\Asociacion::class,
+            'Participante Proceso' => \App\Models\ParticipanteProceso::class,
+            'Opcion Proceso' => \App\Models\OpcionProceso::class,
         ];
 
         // 2. BUSCADOR BIDIRECCIONAL
