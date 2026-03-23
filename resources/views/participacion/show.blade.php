@@ -74,13 +74,11 @@
         {{-- Botón para nueva propuesta --}}
         @if(in_array($proceso->faseActual->codigo ?? '', ['registrados']))
             @auth
+            @if ($proceso->permite_propuestas_ciudadanas)
                 <button class="btn btn-primary rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#modal_proponer">
                     <i class="ki-outline ki-plus fs-4"></i> {{ __('Hacer una propuesta') }}
                 </button>
-            @else
-                <a href="{{ route('login') }}" class="btn btn-light-primary rounded-pill fw-bold">
-                    <i class="ki-outline ki-user fs-4"></i> {{ __('Inicia sesión para proponer') }}
-                </a>
+            @endif
             @endauth
         @endif
     </div>

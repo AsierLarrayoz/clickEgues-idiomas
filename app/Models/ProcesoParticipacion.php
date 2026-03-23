@@ -24,7 +24,8 @@ class ProcesoParticipacion extends Model
         'fecha_fase_publica',
         'fecha_fase_registrados',
         'fecha_fase_votacion',
-        'fecha_cierre'
+        'fecha_cierre',
+        'permite_propuestas_ciudadanas',
     ];
 
     protected $casts = [
@@ -32,6 +33,7 @@ class ProcesoParticipacion extends Model
         'fecha_fase_registrados' => 'datetime',
         'fecha_fase_votacion' => 'datetime',
         'fecha_cierre' => 'datetime',
+        'permite_propuestas_ciudadanas' => 'boolean',
     ];
 
     // --- RELACIONES ---

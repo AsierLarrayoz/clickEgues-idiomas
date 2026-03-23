@@ -109,4 +109,15 @@ class Incidencia extends Model implements HasMedia
 
         return parent::getAttributeValue($key);
     }
+    public function getFotoUrlAttribute()
+    {
+        $url = $this->getFirstMediaUrl('incidencias_fotos');
+
+        if (!empty($url)) {
+            return $url;
+        }
+
+        // Si no tiene foto, devolvemos null
+        return null;
+    }
 }

@@ -61,6 +61,8 @@ class ParticipacionController extends Controller
 
     public function storePropuesta(StorePropuestaRequest $request, ProcesoParticipacion $proceso)
     {
+        abort_unless($proceso->permite_propuestas_ciudadanas, 403);
+
         $propuesta = new OpcionProceso();
         $propuesta->proceso_id = $proceso->id;
         $propuesta->autor_id = auth()->id();

@@ -19,6 +19,7 @@ class StorePropuestaRequest extends FormRequest
             'video_url' => 'nullable|url|max:255',
             'imagen' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
             'documento' => 'nullable|mimes:pdf|max:5120',
+            'permite_propuestas_ciudadanas' => 'nullable|boolean'
         ];
     }
 }

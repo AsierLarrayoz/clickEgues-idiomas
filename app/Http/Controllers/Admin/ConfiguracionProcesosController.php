@@ -32,6 +32,9 @@ class ConfiguracionProcesosController extends Controller
     {
         $proceso = new ProcesoParticipacion($request->validated());
 
+        // NUEVO: Guardamos el estado del interruptor (true o false)
+        $proceso->permite_propuestas_ciudadanas = $request->boolean('permite_propuestas_ciudadanas');
+
         if ($request->hasFile('imagen_destacada')) {
             $proceso->imagen_destacada = $request->file('imagen_destacada')->store('procesos', 'public');
         }
@@ -52,6 +55,9 @@ class ConfiguracionProcesosController extends Controller
     public function update(StoreProcesoRequest $request, ProcesoParticipacion $proceso): RedirectResponse
     {
         $proceso->fill($request->validated());
+
+        // NUEVO: Actualizamos el estado del interruptor (true o false)
+        $proceso->permite_propuestas_ciudadanas = $request->boolean('permite_propuestas_ciudadanas');
 
         // --- MAGIA PARA SINCRONIZAR FASE MANUAL CON FECHAS ---
         if ($proceso->isDirty('fase_actual_id')) {

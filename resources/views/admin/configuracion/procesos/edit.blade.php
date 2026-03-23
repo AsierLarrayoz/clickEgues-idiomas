@@ -74,6 +74,22 @@
                             @endforeach
                         </div>
                     </div>
+                    <div class="mb-7">
+                        <div class="fv-row mb-8 p-5 bg-light-primary rounded border border-primary border-dashed">
+                            <label class="d-flex align-items-center fs-5 fw-bold mb-3 text-primary">
+                                <i class="ki-outline ki-lightbulb fs-2 text-primary me-2"></i> {{ __('Participación Activa') }}
+                            </label>
+                            
+                            <div class="form-check form-switch form-check-custom form-check-solid">
+                                <input class="form-check-input h-30px w-50px" type="checkbox" name="permite_propuestas_ciudadanas" value="1" id="permite_propuestas" 
+                                    {{ (isset($proceso) && $proceso->permite_propuestas_ciudadanas) ? 'checked' : '' }} />
+                                <label class="form-check-label fw-semibold text-gray-700 fs-6 cursor-pointer ms-3" for="permite_propuestas">
+                                    {{ __('Permitir que los ciudadanos suban sus propias propuestas a este proceso') }}
+                                    <div class="text-muted fs-8 fw-normal mt-1">{{ __('Si está desactivado, los ciudadanos solo podrán votar sobre las opciones oficiales del Ayuntamiento.') }}</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
 
                     {{-- Imagen --}}
                     <div>
