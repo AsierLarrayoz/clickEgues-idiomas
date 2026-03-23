@@ -4,6 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
+use App\Modulos\Procesos\Models\{ProcesoParticipacion, OpcionProceso};
+use App\Modulos\Zonas\Models\Zona;
+use App\Modulos\Incidencias\Models\Incidencia;
+use App\Modulos\Reservas\Models\Espacio;
+use App\Modulos\Reservas\Models\BloqueoEspacio;
+use App\Modulos\Departamentos\Models\Departamento;
+use App\Modulos\Asociaciones\Models\{Asociacion};
+use App\Modulos\Procesos\Models\{ParticipanteProceso};
+
 
 class TraduccionesController extends Controller
 {
@@ -14,15 +24,15 @@ class TraduccionesController extends Controller
         $idiomasSoportados = ['es', 'eu'];
 
         $modelos = [
-            'Espacio' => \App\Models\Espacio::class,
-            'Departamento' => \App\Models\Departamento::class,
-            'Proceso Participativo' => \App\Models\ProcesoParticipacion::class,
-            'Zonas' => \App\Models\Zona::class,
-            'Bloqueos' => \App\Models\BloqueoEspacio::class,
-            'Incidencia' => \App\Models\Incidencia::class,
-            'Asociacion' => \App\Models\Asociacion::class,
-            'Participante Proceso' => \App\Models\ParticipanteProceso::class,
-            'Opcion Proceso' => \App\Models\OpcionProceso::class,
+            'Espacio' => Espacio::class,
+            'Departamento' => Departamento::class,
+            'Proceso Participativo' => ProcesoParticipacion::class,
+            'Zonas' => Zona::class,
+            'Bloqueos' => BloqueoEspacio::class,
+            'Incidencia' => Incidencia::class,
+            'Asociacion' => Asociacion::class,
+            'Participante Proceso' => ParticipanteProceso::class,
+            'Opcion Proceso' => OpcionProceso::class,
         ];
 
         foreach ($modelos as $nombreModulo => $claseModelo) {
