@@ -33,10 +33,14 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::put('/categorias/{categoria}', [ConfiguracionIncidenciasController::class, 'updateCategoria'])->name('categoria.update');
         Route::delete('/categorias/{categoria}', [ConfiguracionIncidenciasController::class, 'destroyCategoria'])->name('categoria.destroy');
 
-        // Rutas de Estados y Urgencias
+        // Rutas de Estados
         Route::post('/estado', [ConfiguracionIncidenciasController::class, 'storeEstado'])->name('estado.store');
         Route::put('/estados/{estado}', [ConfiguracionIncidenciasController::class, 'updateEstado'])->name('estado.update');
+        Route::delete('/estados/{estado}', [ConfiguracionIncidenciasController::class, 'destroyEstado'])->name('estado.destroy'); // <-- Faltaba esta
+
+        // Rutas de Urgencias
         Route::post('/urgencia', [ConfiguracionIncidenciasController::class, 'storeUrgencia'])->name('urgencia.store');
-        // ... (el resto de tus rutas de configuración irían aquí)
+        Route::put('/urgencias/{urgencia}', [ConfiguracionIncidenciasController::class, 'updateUrgencia'])->name('urgencia.update'); // <-- Faltaba esta
+        Route::delete('/urgencias/{urgencia}', [ConfiguracionIncidenciasController::class, 'destroyUrgencia'])->name('urgencia.destroy'); // <-- Faltaba esta
     });
 });
