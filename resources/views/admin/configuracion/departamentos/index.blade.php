@@ -104,7 +104,35 @@
         });
 
         document.getElementById('edit_depto_email').value = depto.email ?? '';
+
+        actualizarBadgesIdioma(depto.nombre);
+
         new bootstrap.Modal('#modal_editar_departamento').show();
+    }
+
+    function actualizarBadgesIdioma(traducciones) {
+        const textoReferencia = Object.values(traducciones).find(t => t && t.trim() !== '') ?? '';
+
+        Object.entries(traducciones).forEach(([lang, valor]) => {
+            const badge = document.querySelector(`[data-tab-lang="${lang}"]`);
+            const aviso = document.getElementById(`aviso_ref_${lang}`);
+            const input = document.getElementById(`edit_nombre_${lang}`);
+            const falta = !valor || valor.trim() === '';
+
+            badge?.classList.toggle('d-none', !falta);
+
+            if (falta && textoReferencia) {
+                input?.setAttribute('placeholder', textoReferencia);
+                aviso?.classList.remove('d-none');
+            } else {
+                input?.setAttribute('placeholder', input?.dataset.placeholder ?? '');
+                aviso?.classList.add('d-none');
+            }
+        });
+
+        document.querySelectorAll('#modal_editar_departamento [data-bs-toggle="tooltip"]').forEach(el => {
+            bootstrap.Tooltip.getOrCreateInstance(el);
+        });
     }
 
     function viewTeam(depto, trabajadores) {

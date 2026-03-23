@@ -58,17 +58,63 @@
                         {{-- Motivo --}}
                         <div class="col-12 mt-6">
                             <label class="form-label fw-semibold fs-7 required">{{ __('Motivo del cierre') }}</label>
+                            
                             <ul class="nav nav-tabs nav-line-tabs mb-4 fs-6">
                                 @foreach($idiomas as $codigo => $idioma)
+                                    @php
+                                        $traduccionesCrudas = (isset($cierre) && $cierre->exists) ? $cierre->getTranslations('motivo') : [];
+                                        $faltaTraduccion = empty($traduccionesCrudas[$codigo]);
+                                    @endphp
+                                    
                                     <li class="nav-item">
-                                        <a class="nav-link {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" href="#kt_tab_edit_motivo_{{ $codigo }}">{{ $idioma }}</a>
+                                        <a class="nav-link {{ $loop->first ? 'active' : '' }} d-flex align-items-center" data-bs-toggle="tab" href="#kt_tab_edit_motivo_{{ $codigo }}">
+                                            {{ $idioma }}
+                                            @if($faltaTraduccion)
+                                                <span class="badge badge-circle badge-danger w-8px h-8px ms-2" 
+                                                    data-bs-toggle="tooltip" 
+                                                    title="{{ __('Falta la traducción al') }} {{ $idioma }}"></span>
+                                            @endif
+                                        </a>
                                     </li>
                                 @endforeach
                             </ul>
+
                             <div class="tab-content">
                                 @foreach($idiomas as $codigo => $idioma)
+                                    @php
+                                        $traduccionesCrudas = (isset($cierre) && $cierre->exists) ? $cierre->getTranslations('motivo') : [];
+                                        $valorActual = $traduccionesCrudas[$codigo] ?? '';
+
+                                        $textoReferencia = '';
+                                        if (empty($valorActual)) {
+                                            foreach($traduccionesCrudas as $lang => $texto) {
+                                                if ($lang != $codigo && !empty($texto)) {
+                                                    $textoReferencia = $texto;
+                                                    break;
+                                                }
+                                            }
+                                        }
+
+                                        if (empty($textoReferencia)) {
+                                            $textoReferencia = __('Motivo en ') . $idioma;
+                                        }
+                                    @endphp
+                                    
                                     <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="kt_tab_edit_motivo_{{ $codigo }}" role="tabpanel">
-                                        <input type="text" name="motivo[{{ $codigo }}]" id="edit_motivo_{{ $codigo }}" class="form-control form-control-solid" {{ $loop->first ? 'required' : '' }} />
+                                        <input type="text" 
+                                            name="motivo[{{ $codigo }}]" 
+                                            id="edit_motivo_{{ $codigo }}" 
+                                            class="form-control form-control-solid" 
+                                            placeholder="{{ $textoReferencia }}"
+                                            {{ $loop->first ? 'required' : '' }}
+                                            value="{{ old('motivo.'.$codigo, $valorActual) }}" />
+
+                                        @if(empty($valorActual) && isset($cierre) && $cierre->exists && $textoReferencia !== __('Motivo en ') . $idioma)
+                                            <div class="text-muted fs-8 mt-2">
+                                                <i class="ki-outline ki-information-5 fs-7 text-danger me-1"></i>
+                                                {{ __('Se muestra el texto en otro idioma como referencia. Añade la traducción para completar el registro.') }}
+                                            </div>
+                                        @endif
                                     </div>
                                 @endforeach
                             </div>

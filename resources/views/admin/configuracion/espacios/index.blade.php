@@ -222,30 +222,61 @@
         const removeInput = formEditar.querySelector('input[name="avatar_remove"]');
 
         if (imageWrapper && imageInputContainer) {
-            // Ponemos la imagen actual como fondo
             imageWrapper.style.backgroundImage = `url('${fotoUrl}')`;
-            
-            // Verificamos si la imagen es el "blank.svg" por defecto o si de verdad tiene foto
-            // Esto lo sabemos si 'espacio.foto' en base de datos tiene algo (no nulo)
             if (espacio.foto) {
                 imageInputContainer.classList.remove('image-input-empty');
             } else {
                 imageInputContainer.classList.add('image-input-empty');
             }
         }
-        
-        // Resetear input oculto
         if (removeInput) removeInput.value = '';
 
-        // 2. TEXTOS MULTIIDIOMA
-        Object.entries(nombres).forEach(([codigo, valor]) => {
-            const el = document.getElementById(`edit_nombre_${codigo}`);
-            if (el) el.value = valor;
-        });
+        // 2. TEXTOS MULTIIDIOMA Y LÓGICA DE AVISOS (Nombres)
+        const idiomasCodes = Object.keys(@json($idiomas)); // Obtenemos las claves (es, eu, etc) desde PHP
 
-        Object.entries(descripciones).forEach(([codigo, valor]) => {
-            const el = document.getElementById(`edit_descripcion_${codigo}`);
-            if (el) el.value = valor;
+        // Buscamos un texto de referencia válido (si lo hay)
+        let nombreReferencia = '';
+        for (let code of idiomasCodes) {
+            if (nombres[code]) {
+                nombreReferencia = nombres[code];
+                break;
+            }
+        }
+
+        idiomasCodes.forEach(codigo => {
+            const inputEl = document.getElementById(`edit_nombre_${codigo}`);
+            const badgeEl = document.getElementById(`badge_edit_nombre_${codigo}`);
+            const avisoEl = document.getElementById(`aviso_edit_nombre_${codigo}`);
+            
+            let valor = nombres[codigo] || '';
+
+            if (inputEl) {
+                inputEl.value = valor;
+                
+                if (valor === '') {
+                    // Si no hay traducción, mostramos punto rojo
+                    if (badgeEl) badgeEl.classList.remove('d-none');
+                    
+                    if (nombreReferencia !== '') {
+                        // Ponemos el texto de otro idioma como marca de agua y mostramos aviso
+                        inputEl.placeholder = nombreReferencia;
+                        if (avisoEl) avisoEl.classList.remove('d-none');
+                    } else {
+                        // Si todo está vacío, placeholder por defecto
+                        inputEl.placeholder = `Nombre en ${codigo.toUpperCase()}`;
+                        if (avisoEl) avisoEl.classList.add('d-none');
+                    }
+                } else {
+                    // Todo correcto: ocultamos avisos y restauramos placeholders
+                    if (badgeEl) badgeEl.classList.add('d-none');
+                    if (avisoEl) avisoEl.classList.add('d-none');
+                    inputEl.placeholder = `Nombre en ${codigo.toUpperCase()}`;
+                }
+            }
+
+            // Descripciones (sin lógica de aviso complejo, solo asignar)
+            const descEl = document.getElementById(`edit_descripcion_${codigo}`);
+            if (descEl) descEl.value = descripciones[codigo] || '';
         });
 
         // 3. CAMPOS NUMÉRICOS

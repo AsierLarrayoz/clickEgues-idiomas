@@ -50,9 +50,13 @@
                         <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x mb-3 fs-6 border-transparent">
                             @foreach($idiomas as $codigo => $idioma)
                                 <li class="nav-item">
-                                    <a class="nav-link text-active-primary px-3 {{ $loop->first ? 'active' : '' }}"
-                                       data-bs-toggle="tab" href="#tab_zona_{{ $codigo }}">
+                                    <a class="nav-link text-active-primary px-3 d-flex align-items-center {{ $loop->first ? 'active' : '' }}"
+                                    data-bs-toggle="tab" href="#tab_zona_{{ $codigo }}">
                                         {{ strtoupper($codigo) }}
+                                        <span class="badge badge-circle badge-danger w-8px h-8px ms-2 d-none"
+                                            data-tab-lang="{{ $codigo }}"
+                                            data-bs-toggle="tooltip"
+                                            title="{{ __('Falta la traducción al') }} {{ $idioma }}"></span>
                                     </a>
                                 </li>
                             @endforeach
@@ -62,7 +66,13 @@
                                 <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="tab_zona_{{ $codigo }}" role="tabpanel">
                                     <input type="text" name="nombre[{{ $codigo }}]" id="input_nombre_{{ $codigo }}"
                                         class="form-control form-control-solid"
-                                        placeholder="{{ __('Nombre en') }} {{ $idioma }}" required />
+                                        placeholder="{{ __('Nombre en') }} {{ $idioma }}"
+                                        data-placeholder="{{ __('Nombre en') }} {{ $idioma }}"
+                                        {{ $loop->first ? 'required' : '' }} />
+                                    <div class="text-muted fs-8 mt-2 d-none" id="aviso_ref_zona_{{ $codigo }}">
+                                        <i class="ki-outline ki-information-5 fs-7 text-danger me-1"></i>
+                                        {{ __('Se muestra el texto en otro idioma como referencia. Añade la traducción para completar el registro.') }}
+                                    </div>
                                 </div>
                             @endforeach
                         </div>
@@ -229,6 +239,8 @@
                 if (input) input.value = valor;
             });
 
+            actualizarBadgesZona(nombres);
+
             drawnItems.clearLayers();
             displayItems.clearLayers();
             cargarZonasExistentes();
@@ -253,8 +265,40 @@
             drawnItems.clearLayers();
             map.setView(defaultCenter, 13);
 
+            actualizarBadgesZona({});
+
             const firstTab = document.querySelector('#zona-form .nav-link');
             if (firstTab) new bootstrap.Tab(firstTab).show();
         }
+
+        function actualizarBadgesZona(traducciones) {
+            const refTexto = Object.values(traducciones).find(t => t && t.trim() !== '') ?? '';
+
+            // Recorremos todos los badges del formulario de zona
+            document.querySelectorAll('#zona-form [data-tab-lang]').forEach(badge => {
+                const lang  = badge.dataset.tabLang;
+                const valor = traducciones[lang] ?? '';
+                const aviso = document.getElementById(`aviso_ref_zona_${lang}`);
+                const input = document.getElementById(`input_nombre_${lang}`);
+                const falta = !valor || valor.trim() === '';
+
+                // Badge
+                badge.classList.toggle('d-none', !falta);
+
+                // Placeholder de referencia + aviso
+                if (falta && refTexto) {
+                    input?.setAttribute('placeholder', refTexto);
+                    aviso?.classList.remove('d-none');
+                } else {
+                    input?.setAttribute('placeholder', input?.dataset.placeholder ?? '');
+                    aviso?.classList.add('d-none');
+                }
+            });
+
+            document.querySelectorAll('#zona-form [data-bs-toggle="tooltip"]').forEach(el => {
+                bootstrap.Tooltip.getOrCreateInstance(el);
+            });
+        }
+
     </script>
 @endsection

@@ -33,21 +33,64 @@
                     {{-- Título Multiidioma --}}
                     <div class="mb-7">
                         <label class="form-label fw-semibold fs-6 required">{{ __('Título del Proceso') }}</label>
+                        
                         <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x mb-3 fs-6 border-transparent">
                             @foreach($idiomas as $codigo => $idioma)
+                                @php
+                                    $traduccionesCrudas = (isset($proceso) && $proceso->exists) ? $proceso->getTranslations('titulo') : [];
+                                    $faltaTraduccion = empty($traduccionesCrudas[$codigo]);
+                                @endphp
+                                
                                 <li class="nav-item">
-                                    <a class="nav-link text-active-primary px-3 {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" href="#tab_titulo_{{ $codigo }}">
+                                    <a class="nav-link text-active-primary px-3 {{ $loop->first ? 'active' : '' }} d-flex align-items-center" data-bs-toggle="tab" href="#tab_titulo_{{ $codigo }}">
                                         {{ strtoupper($codigo) }}
+                                        
+                                        @if($faltaTraduccion)
+                                            <span class="badge badge-circle badge-danger w-8px h-8px ms-2" data-bs-toggle="tooltip" title="{{ __('Falta traducción') }}"></span>
+                                        @endif
                                     </a>
                                 </li>
                             @endforeach
                         </ul>
+
                         <div class="tab-content">
                             @foreach($idiomas as $codigo => $idioma)
+                                @php
+                                    $traduccionesCrudas = (isset($proceso) && $proceso->exists) ? $proceso->getTranslations('titulo') : [];
+                                    $valorActual = $traduccionesCrudas[$codigo] ?? '';
+                                    
+                                    // MAGIA BIDIRECCIONAL: Buscamos si hay texto en OTRO idioma distinto al actual
+                                    $textoReferencia = '';
+                                    if (empty($valorActual)) {
+                                        foreach($traduccionesCrudas as $lang => $texto) {
+                                            if ($lang != $codigo && !empty($texto)) {
+                                                $textoReferencia = $texto;
+                                                break; // Encontramos uno, paramos de buscar
+                                            }
+                                        }
+                                    }
+                                    
+                                    // Si todo está vacío (es un proceso nuevo), ponemos un texto genérico
+                                    if (empty($textoReferencia)) {
+                                        $textoReferencia = __('Título en ') . $idioma;
+                                    }
+                                @endphp
+                                
                                 <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="tab_titulo_{{ $codigo }}">
+                                    
                                     <input type="text" name="titulo[{{ $codigo }}]" class="form-control form-control-solid" 
-                                        placeholder="{{ __('Título en') }} {{ $idioma }}" {{ $loop->first ? 'required' : '' }} 
-                                        value="{{ old('titulo.'.$codigo, $proceso->getTranslation('titulo', $codigo)) }}" />
+                                        placeholder="{{ $textoReferencia }}" 
+                                        {{ $loop->first ? 'required' : '' }} 
+                                        value="{{ old('titulo.'.$codigo, $valorActual) }}" />
+
+                                    {{-- Mostramos el aviso solo si este idioma está vacío Y encontramos un texto de referencia en otro --}}
+                                    @if(empty($valorActual) && isset($proceso) && $proceso->exists && $textoReferencia !== __('Título en ') . $idioma)
+                                        <div class="text-muted fs-8 mt-2">
+                                            <i class="ki-outline ki-information-5 fs-7 text-danger me-1"></i> 
+                                            {{ __('Se muestra el texto en otro idioma como referencia. Añade la traducción para completar el registro.') }}
+                                        </div>
+                                    @endif
+                                    
                                 </div>
                             @endforeach
                         </div>

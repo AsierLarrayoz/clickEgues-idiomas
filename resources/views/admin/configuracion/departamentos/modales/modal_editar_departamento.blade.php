@@ -19,9 +19,13 @@
                             <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x mb-3 fs-6 border-transparent">
                                 @foreach($idiomas as $codigo => $idioma)
                                     <li class="nav-item">
-                                        <a class="nav-link text-active-primary px-3 {{ $loop->first ? 'active' : '' }}"
+                                        <a class="nav-link text-active-primary px-3 d-flex align-items-center {{ $loop->first ? 'active' : '' }}"
                                             data-bs-toggle="tab" href="#tab_edit_{{ $codigo }}">
                                             {{ strtoupper($codigo) }}
+                                            <span class="badge badge-circle badge-danger w-8px h-8px ms-2 d-none"
+                                                  data-tab-lang="{{ $codigo }}"
+                                                  data-bs-toggle="tooltip"
+                                                  title="{{ __('Falta la traducción al') }} {{ $idioma }}"></span>
                                         </a>
                                     </li>
                                 @endforeach
@@ -29,9 +33,18 @@
                             <div class="tab-content">
                                 @foreach($idiomas as $codigo => $idioma)
                                     <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="tab_edit_{{ $codigo }}" role="tabpanel">
-                                        <input type="text" name="nombre[{{ $codigo }}]" id="edit_nombre_{{ $codigo }}"
+                                        <input type="text"
+                                            name="nombre[{{ $codigo }}]"
+                                            id="edit_nombre_{{ $codigo }}"
                                             class="form-control form-control-solid"
-                                            placeholder="{{ __('Nombre en') }} {{ $idioma }}" required />
+                                            placeholder="{{ __('Nombre en') }} {{ $idioma }}"
+                                            data-placeholder="{{ __('Nombre en') }} {{ $idioma }}"
+                                            {{ $loop->first ? 'required' : '' }} />
+
+                                        <div class="text-muted fs-8 mt-2 d-none" id="aviso_ref_{{ $codigo }}">
+                                            <i class="ki-outline ki-information-5 fs-7 text-danger me-1"></i>
+                                            {{ __('Se muestra el texto en otro idioma como referencia. Añade la traducción para completar el registro.') }}
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>
