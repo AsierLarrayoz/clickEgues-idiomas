@@ -1,4 +1,47 @@
 @extends('layout.app')
+@section('styles')
+<style>
+    @media (max-width: 767.98px) {
+        #tabla_traducciones thead { display: none; }
+
+        #tabla_traducciones tbody tr {
+            display: block;
+            border: 1px solid #eff2f5;
+            border-radius: 15px; /* Un poco más redondeado queda más moderno */
+            margin-bottom: 2rem;
+            padding: 1.25rem;
+            background-color: #ffffff;
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.05);
+        }
+
+        #tabla_traducciones tbody td {
+            display: block;
+            width: 100% !important;
+            padding: 0.75rem 0 !important;
+            text-align: left !important;
+            border: none !important;
+        }
+
+        /* Etiquetas dinámicas para el móvil */
+        #tabla_traducciones td:nth-of-type(1):before { content: "{{ __('UBICACIÓN') }}"; font-weight: 800; display: block; margin-bottom: 6px; font-size: 0.65rem; color: #a1a5b7; letter-spacing: 0.5px; }
+        #tabla_traducciones td:nth-of-type(2):before { content: "{{ __('TEXTO ORIGINAL') }}"; font-weight: 800; display: block; margin-bottom: 6px; font-size: 0.65rem; color: #a1a5b7; letter-spacing: 0.5px; }
+        #tabla_traducciones td:nth-of-type(3):before { content: "{{ __('TU TRADUCCIÓN') }}"; font-weight: 800; display: block; margin-bottom: 6px; font-size: 0.65rem; color: #a1a5b7; letter-spacing: 0.5px; }
+        
+        #tabla_traducciones td:last-child {
+            border-top: 1px dashed #eff2f5 !important;
+            margin-top: 10px;
+            padding-top: 15px !important;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* Hacemos los inputs un pelín más grandes para dedos grandes */
+        .form-control-solid {
+            font-size: 1rem !important;
+        }
+    }
+</style>
+@endsection
 
 @section('content')
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-7">
@@ -14,7 +57,7 @@
 <div class="card border-0 shadow-sm rounded-4">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table align-middle table-row-dashed fs-6 gy-5 mb-0">
+            <table class="table align-middle table-row-dashed fs-6 gy-5 mb-0" id="tabla_traducciones">
                 <thead>
                     <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0 bg-light">
                         <th class="ps-5 w-200px">{{ __('Contexto') }}</th>
@@ -32,16 +75,23 @@
                                     <span class="text-muted fs-8">{{ __('Campo:') }} <strong class="text-gray-700">{{ $item['campo'] }}</strong></span>
                                 </div>
                             </td>
+                            {{-- Dentro de tu @foreach en la tabla --}}
                             <td>
-                                <div class="mb-1"><span class="badge badge-secondary fs-9">{{ $item['idioma_origen'] }}</span></div>
-                                <div class="text-gray-800 text-wrap">{{ $item['texto_origen'] }}</div>
+                                <div class="mb-1">
+                                    <span class="badge badge-secondary fs-9">{{ $item['idioma_origen'] }}</span>
+                                </div>
+                                <div class="text-gray-800 text-wrap fw-bold fs-6">
+                                    {{ $item['texto_origen'] }}
+                                </div>
                             </td>
                             <td>
-                                <div class="mb-1"><span class="badge badge-danger fs-9">{{ __('Falta ') }} {{ $item['idioma_falta'] }}</span></div>
+                                <div class="mb-1">
+                                    <span class="badge badge-danger fs-9">{{ __('Falta ') }} {{ $item['idioma_falta'] }}</span>
+                                </div>
                                 @if(strlen($item['texto_origen']) > 60)
-                                    <textarea id="input_{{ $item['id_html'] }}" class="form-control form-control-solid border-danger border-dashed" rows="2" placeholder="{{ __('Traducción al ') }} {{ $item['idioma_falta'] }}..."></textarea>
+                                    <textarea id="input_{{ $item['id_html'] }}" class="form-control form-control-solid border-danger border-dashed min-h-80px" rows="3" placeholder="{{ __('Escribe aquí...') }}"></textarea>
                                 @else
-                                    <input type="text" id="input_{{ $item['id_html'] }}" class="form-control form-control-solid border-danger border-dashed" placeholder="{{ __('Traducción al ') }} {{ $item['idioma_falta'] }}..." />
+                                    <input type="text" id="input_{{ $item['id_html'] }}" class="form-control form-control-solid border-danger border-dashed h-45px" placeholder="{{ __('Escribe aquí...') }}" />
                                 @endif
                             </td>
                             <td class="text-end pe-5">
