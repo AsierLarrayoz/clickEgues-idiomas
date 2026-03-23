@@ -11,10 +11,8 @@ class TraduccionesController extends Controller
     {
         $pendientes = collect();
 
-        // Define aquí los idiomas de tu plataforma
         $idiomasSoportados = ['es', 'eu'];
 
-        // 1. DICCIONARIO DE MODELOS
         $modelos = [
             'Espacio' => \App\Models\Espacio::class,
             'Departamento' => \App\Models\Departamento::class,
@@ -27,13 +25,11 @@ class TraduccionesController extends Controller
             'Opcion Proceso' => \App\Models\OpcionProceso::class,
         ];
 
-        // 2. BUSCADOR BIDIRECCIONAL
         foreach ($modelos as $nombreModulo => $claseModelo) {
             $registros = $claseModelo::all();
 
             foreach ($registros as $registro) {
 
-                // 💡 EL SALVAVIDAS: 
                 // Usamos el método oficial de Spatie si existe, o un array vacío si falla algo.
                 $camposTraducibles = method_exists($registro, 'getTranslatableAttributes')
                     ? $registro->getTranslatableAttributes()

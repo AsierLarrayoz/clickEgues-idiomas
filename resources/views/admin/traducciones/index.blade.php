@@ -63,7 +63,7 @@
                         <th class="ps-5 w-200px">{{ __('Contexto') }}</th>
                         <th class="w-300px">{{ __('Texto Original') }}</th>
                         <th class="min-w-300px">{{ __('Escribe la Traducción') }}</th>
-                        <th class="text-end pe-5 w-100px">{{ __('Acción') }}</th>
+                        <th class="text-end pe-5 w-100px">{{ __('Aplicar') }}</th>
                     </tr>
                 </thead>
                 <tbody class="text-gray-600 fw-semibold">
@@ -146,7 +146,7 @@
                 modelo_clase: modeloClase,
                 modelo_id: modeloId,
                 campo: campo,
-                idioma: idiomaDestino, // <-- Le decimos en qué idioma lo estamos guardando
+                idioma: idiomaDestino, 
                 traduccion: valorTraduccion
             })
         })
