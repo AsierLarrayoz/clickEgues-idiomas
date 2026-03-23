@@ -8,7 +8,7 @@ use App\Modulos\Incidencias\Models\EstadoIncidencia;
 use Illuminate\Http\Request;
 use App\Modulos\Incidencias\Models\IncidenciaCategoria;
 use App\Modulos\Incidencias\Models\NivelUrgencia;
-use App\Actions\Incidencias\UpdateIncidentStatusAction;
+use App\Modulos\Incidencias\Actions\UpdateIncidentStatusAction;
 
 class GestorIncidenciasController extends Controller
 {

@@ -3,7 +3,7 @@
 namespace App\Modulos\Incidencias\Models;
 
 use App\Models\User;
-use App\Models\Zona;
+use App\Modulos\Zonas\Models\Zona;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
