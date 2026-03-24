@@ -4,7 +4,7 @@ namespace App\Modulos\Departamentos\Controllers;
 
 use App\Modulos\Departamentos\Models\Departamento;
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 use App\Modulos\Departamentos\Requests\{StoreDepartamentoRequest, UpdateDepartamentoRequest};
 use App\Modulos\Departamentos\Actions\CreateDepartamentoAction;
 use Illuminate\Http\{Request, RedirectResponse};

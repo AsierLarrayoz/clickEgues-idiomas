@@ -3,7 +3,7 @@
 namespace App\Modulos\Asociaciones\Actions;
 
 use App\Modulos\Asociaciones\Models\Asociacion;
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class UpdateSolicitudAction

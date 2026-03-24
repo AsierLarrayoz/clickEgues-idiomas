@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Actions\Auth;
+namespace App\Modulos\Usuarios\Actions;
 
-use App\Models\User;
-use App\Models\Padron;
+use App\Modulos\Usuarios\Models\User;
+use App\Modulos\Usuarios\Models\Padron;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

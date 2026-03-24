@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Traits\Auditable;
 use Spatie\Translatable\HasTranslations;
 use App\Modulos\Incidencias\Models\IncidenciaCategoria;
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 
 class Departamento extends Model
 {

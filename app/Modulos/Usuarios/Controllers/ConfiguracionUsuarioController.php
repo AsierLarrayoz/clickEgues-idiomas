@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Modulos\Usuarios\Controllers;
 
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission; // Importamos el modelo de permisos
+use Spatie\Permission\Models\Permission;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 
@@ -28,7 +28,6 @@ class ConfiguracionUsuarioController extends Controller
             'permisos.*' => 'exists:permissions,name'
         ]);
 
-        // PROTECCIÓN: No permitas que el usuario logueado se quite el rol de super-admin a sí mismo
         if (auth()->id() === $usuario->id && $usuario->hasRole('super-admin') && $request->role !== 'super-admin') {
             return back()->with('error', __('No puedes cambiarte el rol a ti mismo para no perder el acceso.'));
         }

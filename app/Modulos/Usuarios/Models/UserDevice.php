@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modulos\Usuarios\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\Auditable;

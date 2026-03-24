@@ -2,7 +2,7 @@
 
 namespace App\Modulos\Asociaciones\Models;
 
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\Auditable;

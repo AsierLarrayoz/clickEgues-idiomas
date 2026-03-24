@@ -4,7 +4,7 @@ namespace App\Modulos\Procesos\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\Auditable;
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 
 
 class ParticipanteProceso extends Model

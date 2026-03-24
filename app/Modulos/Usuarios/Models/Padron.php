@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Models;
+namespace App\Modulos\Usuarios\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Traits\Auditable; // Importamos nuestro sistema de logs
+use App\Traits\Auditable;
 
 class Padron extends Model
 {
-    use Auditable; // Queremos saber si alguien altera el censo
+    use Auditable;
 
-    // Forzamos el nombre de la tabla
+
     protected $table = 'padron';
 
     protected $fillable = [

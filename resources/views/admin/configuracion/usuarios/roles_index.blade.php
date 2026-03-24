@@ -37,7 +37,7 @@
             </div>
         </div>
 
-        <div class="card border-0 shadow-sm rounded-4">
+        <!--<div class="card border-0 shadow-sm rounded-4">
             <div class="card-body p-5">
                 <h6 class="fw-bold text-gray-800 mb-4 d-flex align-items-center gap-2">
                     <i class="ki-outline ki-lock fs-5 text-success"></i> {{ __('Nuevo Permiso') }}
@@ -51,7 +51,7 @@
                     </div>
                 </form>
             </div>
-        </div>
+        </div>-->
 
     </div>
 

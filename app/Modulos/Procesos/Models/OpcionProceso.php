@@ -13,7 +13,7 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Translatable\HasTranslations;
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 
 class OpcionProceso extends Model implements HasMedia
 {

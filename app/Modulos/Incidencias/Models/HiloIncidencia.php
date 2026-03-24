@@ -2,7 +2,7 @@
 
 namespace App\Modulos\Incidencias\Models;
 
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\Auditable;
 use Spatie\Translatable\HasTranslations;

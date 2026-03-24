@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modulos\Usuarios\Models;
 
 use App\Modulos\Asociaciones\Models\Asociacion;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 use App\Traits\Auditable;
+
 
 class User extends Authenticatable
 {
@@ -36,7 +37,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
-        'mobile_bridge_token', // Oculto por seguridad en respuestas JSON/Arrays
+        'mobile_bridge_token',
     ];
 
     protected $casts = [
@@ -46,10 +47,8 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-    // --- RELACIONES ---
     public function datosPadron()
     {
-        // Un usuario "pertenece" a una ficha del padrón a través de su DNI
         return $this->belongsTo(Padron::class, 'dni', 'dni');
     }
 

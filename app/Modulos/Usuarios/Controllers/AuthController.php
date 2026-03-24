@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace App\Modulos\Usuarios\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Actions\Auth\{LoginUserAction, RegisterUserAction};
+use App\Modulos\Usuarios\Actions\{LoginUserAction, RegisterUserAction};
 use App\Http\Requests\Auth\{RegisterRequest, LoginRequest};
 use Illuminate\Http\{Request, RedirectResponse};
 use Illuminate\Support\Facades\Auth;

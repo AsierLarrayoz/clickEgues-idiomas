@@ -4,7 +4,7 @@ namespace App\Modulos\Asociaciones\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modulos\Asociaciones\Models\Asociacion;
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 use App\Modulos\Asociaciones\Requests\{StoreAsociacionRequest, UpdateAsociacionRequest};
 use App\Modulos\Asociaciones\Actions\{CreateAsociacionAction, UpdateSolicitudAction};
 use Illuminate\Http\{Request, RedirectResponse};

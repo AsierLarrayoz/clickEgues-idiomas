@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Modulos\Usuarios\Controllers;
 
 use App\Http\Controllers\Controller;
 use Spatie\Permission\Models\Role;
@@ -23,12 +23,12 @@ class RolePermisoController extends Controller
         return back()->with('success', __('Rol creado.'));
     }
 
-    public function storePermission(Request $request)
+    /*public function storePermission(Request $request)
     {
         $request->validate(['name' => 'required|unique:permissions,name']);
         Permission::create(['name' => $request->name, 'guard_name' => 'web']);
         return back()->with('success', __('Permiso creado.'));
-    }
+    }*/
 
     public function syncPermissions(Request $request, Role $role)
     {

@@ -2,7 +2,7 @@
 
 namespace App\Modulos\Incidencias\Models;
 
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 use App\Modulos\Zonas\Models\Zona;
 
 use Illuminate\Database\Eloquent\Model;

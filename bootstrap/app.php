@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->group(app_path('Modulos/Zonas/Routes/web.php'));
             Route::middleware('web')
                 ->group(app_path('Modulos/Procesos/Routes/web.php'));
+            Route::middleware('web')
+                ->group(app_path('Modulos/Usuarios/Routes/web.php'));
         },
 
     )

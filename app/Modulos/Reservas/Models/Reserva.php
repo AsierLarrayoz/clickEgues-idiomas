@@ -3,7 +3,7 @@
 namespace App\Modulos\Reservas\Models;
 
 use App\Modulos\Asociaciones\Models\Asociacion;
-use App\Models\User;
+use App\Modulos\Usuarios\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
