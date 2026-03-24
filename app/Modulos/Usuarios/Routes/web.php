@@ -29,7 +29,7 @@ Route::middleware('auth')->group(function () {
 | PARTE 2: ADMINISTRACIÓN (Gestión de Usuarios, Roles y Permisos)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:super-admin'])->prefix('admin/configuracion/usuarios')->name('admin.configuracion.usuarios.')->group(function () {
+Route::middleware(['auth', 'role:super-admin'])->prefix('admin/usuarios')->name('admin.usuarios.')->group(function () {
 
     // Gestión de Usuarios (Listado, accesos y cambio de rol rápido)
     Route::get('/', [ConfiguracionUsuarioController::class, 'index'])->name('index');

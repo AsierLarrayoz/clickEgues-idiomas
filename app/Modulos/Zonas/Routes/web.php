@@ -10,7 +10,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     | ADMINISTRACIÓN (Nivel 4) - Gestión GIS y Territorio
     |--------------------------------------------------------------------------
     */
-    Route::middleware('role:super-admin')->prefix('admin/configuracion/zonas')->name('admin.configuracion.zonas.')->group(function () {
+    Route::middleware('role:super-admin')->prefix('admin/zonas')->name('admin.zonas.')->group(function () {
 
         Route::get('/', [ConfiguracionZonasController::class, 'index'])->name('index');
         Route::post('/', [ConfiguracionZonasController::class, 'store'])->name('store');

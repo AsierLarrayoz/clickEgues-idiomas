@@ -17,12 +17,12 @@ class ConfiguracionProcesosController extends Controller
     public function index(): View
     {
         $procesos = ProcesoParticipacion::with('faseActual')->latest()->get();
-        return view('admin.configuracion.procesos.index', compact('procesos'));
+        return view('admin.procesos.index', compact('procesos'));
     }
 
     public function create(): View
     {
-        return view('admin.configuracion.procesos.create', [
+        return view('admin.procesos.create', [
             'fases' => ProcesoFase::orderBy('orden_visualizacion')->get(),
             'idiomas' => ['es' => 'Español', 'eu' => 'Euskera']
         ]);
@@ -41,7 +41,7 @@ class ConfiguracionProcesosController extends Controller
 
         $proceso->save();
 
-        return redirect()->route('admin.configuracion.participacion.procesos.index')
+        return redirect()->route('admin.participacion.procesos.index')
             ->with('success', __('Proceso creado correctamente.'));
     }
 
@@ -49,7 +49,7 @@ class ConfiguracionProcesosController extends Controller
     {
         $fases = ProcesoFase::orderBy('orden_visualizacion')->get();
         $idiomas = ['es' => 'Español', 'eu' => 'Euskera'];
-        return view('admin.configuracion.procesos.edit', compact('proceso', 'fases', 'idiomas'));
+        return view('admin.procesos.edit', compact('proceso', 'fases', 'idiomas'));
     }
 
     public function update(StoreProcesoRequest $request, ProcesoParticipacion $proceso): RedirectResponse
@@ -93,7 +93,7 @@ class ConfiguracionProcesosController extends Controller
 
         $proceso->save();
 
-        return redirect()->route('admin.configuracion.participacion.procesos.index')
+        return redirect()->route('admin.participacion.procesos.index')
             ->with('success', __('Proceso actualizado y fechas sincronizadas correctamente.'));
     }
 
@@ -103,7 +103,7 @@ class ConfiguracionProcesosController extends Controller
     {
         $opciones = $proceso->opciones()->withCount('comentarios')->orderBy('orden_visualizacion')->get();
         $idiomas = ['es' => 'Español', 'eu' => 'Euskera'];
-        return view('admin.configuracion.procesos.opciones', compact('proceso', 'opciones', 'idiomas'));
+        return view('admin.procesos.opciones', compact('proceso', 'opciones', 'idiomas'));
     }
 
     public function guardarOpcion(StoreOpcionRequest $request, ProcesoParticipacion $proceso, SaveOpcionAction $action): RedirectResponse

@@ -31,7 +31,7 @@ class ConfiguracionDepartamentosController extends Controller
         $usuarios = User::select('id', 'nombre', 'apellido_uno')->get();
         $idiomas = ['es' => 'Castellano', 'eu' => 'Euskera'];
 
-        return view('admin.configuracion.departamentos.index', compact('departamentos', 'usuarios', 'idiomas'));
+        return view('admin.departamentos.index', compact('departamentos', 'usuarios', 'idiomas'));
     }
 
     public function store(StoreDepartamentoRequest $request, CreateDepartamentoAction $action): RedirectResponse

@@ -13,7 +13,7 @@ class RolePermisoController extends Controller
     {
         $roles = Role::with('permissions')->get();
         $permissions = Permission::all();
-        return view('admin.configuracion.usuarios.roles_index', compact('roles', 'permissions'));
+        return view('admin.usuarios.roles_index', compact('roles', 'permissions'));
     }
 
     public function storeRole(Request $request)

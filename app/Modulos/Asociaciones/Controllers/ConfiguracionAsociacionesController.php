@@ -31,7 +31,7 @@ class ConfiguracionAsociacionesController extends Controller
         $asociaciones = $query->get();
         $ciudadanos = User::select('id', 'nombre', 'apellido_uno', 'email')->get();
 
-        return view('admin.configuracion.asociaciones.index', compact('asociaciones', 'ciudadanos'));
+        return view('admin.asociaciones.index', compact('asociaciones', 'ciudadanos'));
     }
 
     public function store(StoreAsociacionRequest $request, CreateAsociacionAction $action): RedirectResponse
@@ -58,7 +58,7 @@ class ConfiguracionAsociacionesController extends Controller
             ->orderByPivot('estado_id', 'asc')
             ->get();
 
-        return view('admin.configuracion.asociaciones.solicitudes', compact('asociacion', 'miembros'));
+        return view('admin.asociaciones.solicitudes', compact('asociacion', 'miembros'));
     }
 
     public function updateSolicitud(Request $request, Asociacion $asociacion, User $user, UpdateSolicitudAction $action): RedirectResponse

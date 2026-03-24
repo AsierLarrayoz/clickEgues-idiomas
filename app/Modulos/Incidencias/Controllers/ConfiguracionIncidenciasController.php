@@ -14,7 +14,7 @@ class ConfiguracionIncidenciasController extends Controller
 {
     public function index(): View
     {
-        return view('admin.configuracion.incidencias.index', [
+        return view('admin.incidencias.index', [
             'categorias'    => IncidenciaCategoria::with('departamento', 'nivelUrgencia')->get(),
             'estados'       => EstadoIncidencia::orderBy('orden_visualizacion')->get(),
             'urgencias'     => NivelUrgencia::all(),

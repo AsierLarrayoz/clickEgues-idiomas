@@ -25,7 +25,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     });
 
     /* --- PARTE 3: CONFIGURACIÓN MAESTRA (Categorías, Estados...) --- */
-    Route::middleware('role:super-admin')->prefix('admin/configuracion/incidencias')->name('admin.configuracion.incidencias.')->group(function () {
+    Route::middleware('role:super-admin')->prefix('admin/incidencias')->name('admin.incidencias.')->group(function () {
         Route::get('/', [ConfiguracionIncidenciasController::class, 'index'])->name('index');
 
         // Rutas de Categorías

@@ -93,11 +93,12 @@
                                     {{-- Botones de Acción --}}
                                     @if(!$isPast)
                                         <div class="d-flex justify-content-end gap-1 text-nowrap">
-                                            <button type="button" class="btn btn-icon btn-light-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" 
-                                                    data-bs-toggle="modal" data-bs-target="#modal_editar_{{ $reserva->id }}" 
-                                                    title="{{ __('Editar Observaciones') }}" style="height: 32px; width: 32px;">
+                                            {{-- Botón Editar: Te lleva al calendario en "Modo Edición" --}}
+                                            <a href="{{ route('reservas.espacios.calendario', ['espacio' => $reserva->espacio_id, 'edit_reserva_id' => $reserva->id]) }}" 
+                                            class="btn btn-icon btn-light-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                            title="{{ __('Modificar horas o notas') }}" style="height: 32px; width: 32px;">
                                                 <i class="ki-outline ki-pencil fs-5 m-0"></i>
-                                            </button>
+                                            </a>
 
                                             <form action="{{ route('reservas.destroy', $reserva) }}" method="POST" onsubmit="return confirm('{{ __('¿Estás seguro de que deseas cancelar esta reserva? Esta acción no se puede deshacer.') }}');" class="m-0">
                                                 @csrf
@@ -140,6 +141,7 @@
                 <div class="modal-content border-0 shadow rounded-4 text-start">
                     <form action="{{ route('reservas.update', $reserva) }}" method="POST">
                         @csrf @method('PUT')
+                        
                         <div class="modal-header border-bottom px-7 py-5">
                             <h5 class="modal-title fw-bold">{{ __('Editar Observaciones') }}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

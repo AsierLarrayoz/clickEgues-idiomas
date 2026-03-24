@@ -130,18 +130,25 @@
     <i class="ki-outline ki-check fs-2"></i> <span id="text_btn_slots">Reservar</span>
 </button>
 
-{{-- MODAL DE CONFIRMACIÓN --}}
+{{-- MODAL DE CONFIRMACIÓN (Inteligente: Crear o Editar) --}}
 <div class="modal fade" id="modal_confirmar_reserva" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow rounded-4">
-            <form action="{{ route('reservas.store', $espacio) }}" method="POST">
+            {{-- La ruta cambia automáticamente si existe $reservaAEditar --}}
+            <form action="{{ isset($reservaAEditar) ? route('reservas.update', $reservaAEditar->id) : route('reservas.store', $espacio) }}" method="POST">
                 @csrf
+                @if(isset($reservaAEditar))
+                    @method('PUT')
+                @endif
+                
                 <input type="hidden" name="start_at" id="input_start_at">
                 <input type="hidden" name="end_at" id="input_end_at">
                 <input type="hidden" name="asociacion_id" value="{{ $asociacionId }}">
 
                 <div class="modal-header border-bottom px-7 py-5">
-                    <h5 class="modal-title fw-bold text-gray-900">{{ __('Confirmar Reserva') }}</h5>
+                    <h5 class="modal-title fw-bold text-gray-900">
+                        {{ isset($reservaAEditar) ? __('Actualizar Reserva') : __('Confirmar Reserva') }}
+                    </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 
@@ -157,13 +164,16 @@
                     
                     <div class="text-start">
                         <label class="form-label fw-semibold fs-7">{{ __('Observaciones (Opcional)') }}</label>
-                        <textarea name="observaciones" class="form-control form-control-solid" rows="3" placeholder="{{ __('Ej: Necesitamos la red de voleibol...') }}"></textarea>
+                        {{-- Pre-cargamos las observaciones si existen --}}
+                        <textarea name="observaciones" class="form-control form-control-solid" rows="3" placeholder="{{ __('Ej: Necesitamos la red de voleibol...') }}">{{ $reservaAEditar->observaciones ?? '' }}</textarea>
                     </div>
                 </div>
                 
                 <div class="modal-footer border-top px-7 py-5 gap-2 justify-content-center">
                     <button type="button" class="btn btn-light rounded-pill px-6" data-bs-dismiss="modal">{{ __('Cancelar') }}</button>
-                    <button type="submit" class="btn btn-primary rounded-pill px-8 fw-bold">{{ __('Confirmar Reserva') }}</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-8 fw-bold">
+                        {{ isset($reservaAEditar) ? __('Guardar Cambios') : __('Confirmar Reserva') }}
+                    </button>
                 </div>
             </form>
         </div>
@@ -192,7 +202,6 @@
 @section('scripts')
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
 <script>
-    // Función para el visor de la foto
     function abrirVisor(urlImagen, titulo) {
         document.getElementById('visor_img_src').src = urlImagen;
         document.getElementById('visor_img_titulo').innerText = titulo;
@@ -200,13 +209,15 @@
     }
 
     let selectedSlots = []; 
+    let removedOriginalSlots = []; 
     const maxSlots = {{ $espacio->max_slots_reserva }};
     let calendar;
 
     function refreshButtonUI() {
         const btn = document.getElementById('btn_confirmar_seleccion');
         if (selectedSlots.length > 0) {
-            document.getElementById('text_btn_slots').innerText = `{{ __('Reservar') }} ${selectedSlots.length} slot(s)`;
+            const verbo = {{ isset($reservaAEditar) ? 'true' : 'false' }} ? '{{ __("Modificar a") }}' : '{{ __("Reservar") }}';
+            document.getElementById('text_btn_slots').innerText = `${verbo} ${selectedSlots.length} slot(s)`;
             btn.classList.add('show');
         } else {
             btn.classList.remove('show');
@@ -229,6 +240,20 @@
         new bootstrap.Modal('#modal_confirmar_reserva').show();
     });
 
+    // Helper function to visually set a slot to SELECTED (Blue with X)
+    function setSlotVisualSelected(event) {
+        event.setProp('color', '#009ef7');
+        event.setProp('textColor', '#ffffff');
+        event.setProp('title', '❌'); // Using a simple text X instead of HTML to avoid rendering conflicts
+    }
+
+    // Helper function to visually set a slot to FREE (Green, no text)
+    function setSlotVisualFree(event) {
+        event.setProp('color', '#e8fff3');
+        event.setProp('textColor', '#50cd89');
+        event.setProp('title', ''); // Clear the title
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const calendarEl = document.getElementById('calendar');
         const slotDurationConfig = '{{ sprintf("%02d:%02d:00", floor($espacio->duracion_slot_minutos / 60), $espacio->duracion_slot_minutos % 60) }}';
@@ -237,6 +262,7 @@
         calendar = new FullCalendar.Calendar(calendarEl, {
             locale: '{{ app()->getLocale() }}',
             timeZone: 'local',
+            initialDate: '{{ $initialDate }}', 
             views: {
                 timeGridThreeDay: { type: 'timeGrid', duration: { days: 3 }, buttonText: '3 días' },
                 timeGridTwoDay: { type: 'timeGrid', duration: { days: 2 }, buttonText: '2 días' }
@@ -251,16 +277,30 @@
             slotMaxTime: '{{ $maxTime }}',
             allDaySlot: false,
             slotDuration: slotDurationConfig,
-            events: '{{ route("reservas.disponibilidad", $espacio) }}',
+            events: '{{ route("reservas.disponibilidad", $espacio) }}?edit_reserva_id={{ $reservaAEditar->id ?? "" }}',
+            
             eventDidMount: function(info) {
-                const isSelected = selectedSlots.some(s => s.id === info.event.id);
-                if (isSelected) {
-                    info.el.style.backgroundColor = '#009ef7';
-                    info.el.style.borderColor = '#009ef7';
-                    const textMain = info.el.querySelector('.fc-event-main');
-                    if (textMain) textMain.style.color = '#ffffff';
+                const props = info.event.extendedProps;
+                
+                // ONLY INITIAL LOAD LOGIC HERE
+                if (props.is_my_edition && !removedOriginalSlots.includes(info.event.id)) {
+                    if (!selectedSlots.some(s => s.id === info.event.id)) {
+                        selectedSlots.push({
+                            id: info.event.id, startTs: props.timestamp_start, endTs: props.timestamp_end, 
+                            startStr: info.event.startStr, endStr: info.event.endStr
+                        });
+                        // Use setTimeout to ensure FullCalendar has finished its initial render cycle before mutating props
+                        setTimeout(() => {
+                            setSlotVisualSelected(info.event);
+                        }, 0);
+                    }
                 }
             },
+            
+            eventsSet: function() {
+                refreshButtonUI();
+            },
+
             selectable: false, 
             eventClick: function(info) {
                 const props = info.event.extendedProps;
@@ -270,10 +310,13 @@
                 const existingIndex = selectedSlots.findIndex(s => s.id === slotId);
 
                 if (existingIndex > -1) {
+                    // DESELECCIONAR
                     selectedSlots.splice(existingIndex, 1);
-                    info.event.setProp('color', '#e8fff3'); 
-                    info.event.setProp('textColor', '#50cd89');
+                    removedOriginalSlots.push(slotId); 
                     
+                    setSlotVisualFree(info.event);
+                    
+                    // Continuity check
                     if (selectedSlots.length > 1) {
                         selectedSlots.sort((a,b) => a.startTs - b.startTs);
                         let isContiguous = true;
@@ -285,14 +328,16 @@
                         }
                         if (!isContiguous) {
                             selectedSlots.forEach(s => {
+                                removedOriginalSlots.push(s.id);
                                 let ev = calendar.getEventById(s.id);
-                                if(ev) { ev.setProp('color', '#e8fff3'); ev.setProp('textColor', '#50cd89'); }
+                                if(ev) setSlotVisualFree(ev);
                             });
                             selectedSlots = [];
-                            Swal.fire({ icon: 'info', title: 'Selección reiniciada', text: 'Has roto la continuidad de las horas. Vuelve a seleccionar.', timer: 2000, showConfirmButton: false });
+                            Swal.fire({ icon: 'info', title: 'Selección reiniciada', text: 'Al quitar esa hora has partido la reserva en dos. Selecciona de nuevo.', timer: 3000, showConfirmButton: false });
                         }
                     }
                 } else {
+                    // SELECCIONAR
                     if (selectedSlots.length >= maxSlots) {
                         Swal.fire({ icon: 'error', title: 'Límite alcanzado', text: `No puedes reservar más de ${maxSlots} slots.`, confirmButtonText: 'Entendido', customClass: { confirmButton: 'btn btn-primary' } });
                         return;
@@ -304,17 +349,18 @@
                         const latestEnd = selectedSlots[selectedSlots.length - 1].endTs;
 
                         if (props.timestamp_end !== earliestStart && props.timestamp_start !== latestEnd) {
-                            Swal.fire({ icon: 'warning', title: 'Selección inválida', text: 'Los horarios deben ser consecutivos.', confirmButtonText: 'Entendido', customClass: { confirmButton: 'btn btn-primary' } });
+                            Swal.fire({ icon: 'warning', title: 'Horas no consecutivas', text: 'Solo puedes añadir horas que estén pegadas a tu reserva.', confirmButtonText: 'Entendido', customClass: { confirmButton: 'btn btn-primary' } });
                             return;
                         }
                     }
+
+                    removedOriginalSlots = removedOriginalSlots.filter(id => id !== slotId);
 
                     selectedSlots.push({
                         id: slotId, startTs: props.timestamp_start, endTs: props.timestamp_end, startStr: info.event.startStr, endStr: info.event.endStr
                     });
 
-                    info.event.setProp('color', '#009ef7');
-                    info.event.setProp('textColor', '#ffffff');
+                    setSlotVisualSelected(info.event);
                 }
                 refreshButtonUI();
             }

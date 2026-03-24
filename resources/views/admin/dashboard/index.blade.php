@@ -58,7 +58,7 @@
                     <p class="text-gray-600 fw-semibold mb-5 flex-grow-1">
                         {{ __('Gestiona las categorías de problemas, el flujo de estados y los tiempos SLA.') }}
                     </p>
-                    <a href="{{ route('admin.configuracion.incidencias.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
+                    <a href="{{ route('admin.incidencias.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
                         {{ __('Configurar') }}
                     </a>
                 </div>
@@ -79,7 +79,7 @@
                     <p class="text-gray-600 fw-semibold mb-5 flex-grow-1">
                         {{ __('Dibuja los polígonos de los barrios y concejos en el mapa para la derivación automática.') }}
                     </p>
-                    <a href="{{ route('admin.configuracion.zonas.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
+                    <a href="{{ route('admin.zonas.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
                         {{ __('Configurar') }}
                     </a>
                 </div>
@@ -98,7 +98,7 @@
                     <p class="text-gray-600 fw-semibold mb-5 flex-grow-1">
                         {{ __('Crea y gestiona consultas ciudadanas, presupuestos participativos y otros procesos de participación.') }}
                     </p>
-                    <a href="{{ route('admin.configuracion.participacion.procesos.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
+                    <a href="{{ route('admin.participacion.procesos.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
                         {{ __('Configurar') }}
                     </a>
                 </div>
@@ -138,7 +138,7 @@
                     <p class="text-gray-600 fw-semibold mb-5 flex-grow-1">
                         {{ __('Administra los espacios públicos de tu ciudad para la reserva de eventos, mantenimiento y más.') }}
                     </p>
-                    <a href="{{ route('admin.configuracion.espacios.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
+                    <a href="{{ route('admin.reservas.espacios.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
                         {{ __('Configurar') }}
                     </a>
                 </div>
@@ -158,7 +158,7 @@
                     <p class="text-gray-600 fw-semibold mb-5 flex-grow-1">
                         {{ __('Configura los departamentos y áreas de tu administración para organizar mejor los procesos internos.') }}
                     </p>
-                    <a href="{{ route('admin.configuracion.departamentos.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
+                    <a href="{{ route('admin.departamentos.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
                         {{ __('Configurar') }}
                     </a>
                 </div>
@@ -226,7 +226,7 @@
                     <p class="text-gray-600 fw-semibold mb-5 flex-grow-1">
                         {{ __('Define los perfiles de los empleados públicos y otórgales acceso a diferentes módulos.') }}
                     </p>
-                    <a href="{{ route('admin.configuracion.usuarios.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
+                    <a href="{{ route('admin.usuarios.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
                         {{ __('Gestionar') }}
                     </a>
                 </div>

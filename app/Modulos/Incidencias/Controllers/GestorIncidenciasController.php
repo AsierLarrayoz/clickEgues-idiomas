@@ -101,6 +101,6 @@ class GestorIncidenciasController extends Controller
             ->latest()
             ->paginate(20);
 
-        return view('admin.gestion_incidencias.historial', compact('incidencias'));
+        return view('admin.incidencias.gestion_incidencias.historial', compact('incidencias'));
     }
 }

@@ -18,7 +18,6 @@ class Zona extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
-        //Para manejar geometrías en Laravel de forma cómoda, mejor usar un paquete o tratarlo en crudo en las consultas.
     ];
 
     public function incidencias()

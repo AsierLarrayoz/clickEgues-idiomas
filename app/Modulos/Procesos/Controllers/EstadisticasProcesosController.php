@@ -31,7 +31,7 @@ class EstadisticasProcesosController extends Controller
         $fechasGrafico = $votosPorDia->pluck('dia')->map(fn($d) => Carbon::parse($d)->format('d/m'))->toArray();
         $totalesGrafico = $votosPorDia->pluck('total')->toArray();
 
-        return view('admin.configuracion.procesos.estadisticas.global', compact(
+        return view('admin.procesos.estadisticas.global', compact(
             'totalProcesos',
             'totalVotos',
             'totalComentarios',
@@ -58,7 +58,7 @@ class EstadisticasProcesosController extends Controller
         // 3. Gráfico: Comentarios por Opción (Debate)
         $comentariosOpciones = $opciones->pluck('comentarios_count')->toArray();
 
-        return view('admin.configuracion.procesos.estadisticas.proceso', compact(
+        return view('admin.procesos.estadisticas.proceso', compact(
             'proceso',
             'totalVotos',
             'totalComentarios',

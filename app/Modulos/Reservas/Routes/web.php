@@ -29,7 +29,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     | ADMINISTRADORES (Nivel 4) - Backoffice de Espacios
     |--------------------------------------------------------------------------
     */
-    Route::middleware('role:super-admin')->prefix('admin/configuracion')->name('admin.configuracion.')->group(function () {
+    Route::middleware('role:super-admin')->prefix('admin/reservas')->name('admin.reservas.')->group(function () {
 
         // Gestión de Espacios y sus Horarios
         Route::prefix('espacios')->name('espacios.')->group(function () {
@@ -44,6 +44,9 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::post('/{espacio}/horarios', [ConfiguracionEspaciosController::class, 'storeHorario'])->name('horarios.store');
             Route::put('/horarios/{horario}', [ConfiguracionEspaciosController::class, 'updateHorario'])->name('horarios.update');
             Route::delete('/horarios/{horario}', [ConfiguracionEspaciosController::class, 'destroyHorario'])->name('horarios.destroy');
+            Route::post('/{espacio}/bloqueos', [ConfiguracionEspaciosController::class, 'storeBloqueo'])->name('bloqueos.store');
+            Route::put('/bloqueos/{bloqueo}', [ConfiguracionEspaciosController::class, 'updateBloqueo'])->name('bloqueos.update');
+            Route::delete('/bloqueos/{bloqueo}', [ConfiguracionEspaciosController::class, 'destroyBloqueo'])->name('bloqueos.destroy');
         });
 
         // Gestión de Bloqueos (Cierres por festivos, obras...)

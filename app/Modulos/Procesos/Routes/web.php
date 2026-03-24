@@ -33,7 +33,7 @@ Route::middleware(['web'])->group(function () {
     | PARTE 2: ADMINISTRACIÓN (Backoffice)
     |--------------------------------------------------------------------------
     */
-    Route::middleware(['auth', 'role:super-admin'])->prefix('admin/configuracion/participacion')->name('admin.configuracion.participacion.')->group(function () {
+    Route::middleware(['auth', 'role:super-admin'])->prefix('admin/participacion')->name('admin.participacion.')->group(function () {
 
         Route::get('/procesos/estadisticas', [EstadisticasProcesosController::class, 'global'])->name('procesos.estadisticas.global');
         Route::get('/procesos/{proceso}/estadisticas', [EstadisticasProcesosController::class, 'proceso'])->name('procesos.estadisticas.proceso');

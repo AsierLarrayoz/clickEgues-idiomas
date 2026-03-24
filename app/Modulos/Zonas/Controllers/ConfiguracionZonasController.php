@@ -28,7 +28,7 @@ class ConfiguracionZonasController extends Controller
 
         $idiomas = ['es' => 'Castellano', 'eu' => 'Euskera'];
 
-        return view('admin.configuracion.zonas.index', compact('zonas', 'idiomas'));
+        return view('admin.zonas.index', compact('zonas', 'idiomas'));
     }
 
     public function store(StoreZonaRequest $request, SaveZonaAction $action): RedirectResponse

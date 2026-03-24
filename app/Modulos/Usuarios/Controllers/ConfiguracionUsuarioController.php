@@ -17,7 +17,7 @@ class ConfiguracionUsuarioController extends Controller
         $roles = Role::all();
         $permisos = Permission::all();
 
-        return view('admin.configuracion.usuarios.index', compact('usuarios', 'roles', 'permisos'));
+        return view('admin.usuarios.index', compact('usuarios', 'roles', 'permisos'));
     }
 
     public function updateAccess(Request $request, User $usuario)
