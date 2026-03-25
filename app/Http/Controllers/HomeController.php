@@ -9,9 +9,6 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $accesos = CajasHome::where('is_active', true)
-            ->orderBy('orden', 'asc')
-            ->get();
         // Simulamos unas noticias de prueba para maquetar la Home
         $noticias = [
             [
@@ -37,12 +34,11 @@ class HomeController extends Controller
             ]
         ];
 
-        return view('home.index', compact('accesos', 'noticias'));
+        return view('home.index', compact('noticias'));
     }
 
     public function showNoticia($id)
     {
         // Más adelante aquí buscaremos la noticia en la BD: Noticia::findOrFail($id);
-        return view('noticia', compact('id')); // De momento solo cargaría una vista básica
     }
 }
