@@ -2,23 +2,6 @@
 
 @section('content')
 <div class="container-xxl py-10">
-    
-    <!-- Cabecera del Centro de Mando -->
-    <div class="card border-0 mb-10" style="background-color: var(--bs-primary); border-radius: 20px; overflow: hidden;">
-        <div class="card-body d-flex flex-column flex-md-row align-items-center p-10">
-            <div class="flex-grow-1">
-                <h1 class="text-white fw-bolder fs-1 mb-2">
-                    {{ __('Centro de Mando Administrativo') }}
-                </h1>
-                <p class="text-white opacity-75 fs-5 fw-semibold m-0">
-                    {{ __('Gestiona todos los módulos, usuarios y configuraciones de la plataforma desde un solo lugar.') }}
-                </p>
-            </div>
-            <div class="mt-5 mt-md-0">
-                <i class="ki-outline ki-setting-2 text-white opacity-25" style="font-size: 80px;"></i>
-            </div>
-        </div>
-    </div>
 
     <!-- BLOQUE 1: CONFIGURACIÓN GLOBAL -->
     <h3 class="fw-bolder text-dark mb-7">{{ __('Configuración del Sistema') }}</h3>
@@ -180,6 +163,26 @@
                     <a href="{{ route('admin.traducciones.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
                         {{ __('Configurar') }}
                     </a>
+                </div>
+            </div>
+        </div>
+        {{-- Textos legales --}}
+        <div class="col-md-4">
+            <div class="card timefox-card hover-elevate-up h-100">
+                <div class="card-body d-flex flex-column p-8">
+                    <div class="symbol symbol-50px mb-5">
+                        <div class="symbol-label bg-light-primary">
+                            <i class="ki-outline ki-screen fs-2x text-primary"></i>
+                        </div>
+                    </div>
+                    <h3 class="fw-bolder text-dark fs-3 mb-2">{{ __('Textos legales') }}</h3>
+                    <p class="text-gray-600 fw-semibold mb-5 flex-grow-1">
+                        {{ __('Crea textos legales/informativos para usar dentro de la aplicacion') }}
+                    </p>
+                    <a href="{{ route('admin.configuracion.textos-legales.index') }}" class="btn btn-light-primary btn-sm rounded-pill align-self-start px-6">
+                        {{ __('Configurar') }}
+                    </a>
+                </div>
             </div>
         </div>
 

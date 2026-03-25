@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 use App\Modulos\Procesos\Models\{ProcesoParticipacion, OpcionProceso};
 use App\Modulos\Zonas\Models\Zona;
 use App\Modulos\Incidencias\Models\Incidencia;

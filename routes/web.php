@@ -1,12 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MiPefilController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\ConfiguracionHomeController;
 use Illuminate\Support\Facades\Session;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\TextosLegalesController;
 
 use App\Http\Controllers\Admin\TraduccionesController;
 
@@ -27,7 +28,7 @@ Route::get('lang/{lang}', [LocaleController::class, 'update'])->name('locale.upd
 
 Route::middleware('auth')->group(function () {
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [MiPefilController::class, 'index'])->name('dashboard');
 
     Route::middleware(['auth', 'role:super-admin|tecnico'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
@@ -41,6 +42,12 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/home', [ConfiguracionHomeController::class, 'index'])->name('home.index');
             Route::post('/home/update', [ConfiguracionHomeController::class, 'update'])->name('home.update');
+            Route::get('/textos-legales', [TextosLegalesController::class, 'index'])->name('textos-legales.index');
+            Route::post('/textos-legales/store', [TextosLegalesController::class, 'store'])->name('textos-legales.store');
+            Route::put('/textos-legales/{slug}/update', [TextosLegalesController::class, 'update'])->name('textos-legales.update');
+            Route::delete('/textos-legales/{slug}/destroy', [TextosLegalesController::class, 'destroy'])->name('textos-legales.destroy');
+            Route::get('/info/{slug}', [TextosLegalesController::class, 'mostrarTextoLegal'])
+                ->name('textos_legales.show');
         });
     });
 });

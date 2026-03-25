@@ -25,6 +25,8 @@ class StoreReservaRequest extends FormRequest
             'start_at' => ['required', 'date'],
             'end_at' => ['required', 'date', 'after:start_at'],
             'observaciones' => ['nullable', 'string', 'max:500'],
+            'acepta_normativa' => 'accepted',
+            'observaciones' => 'nullable|string|max:500',
         ];
     }
 
@@ -32,6 +34,7 @@ class StoreReservaRequest extends FormRequest
     {
         return [
             'end_at.after' => 'La hora de fin debe ser posterior a la de inicio.',
+            'acepta_normativa.accepted' => 'Es obligatorio leer y aceptar las instrucciones de reserva antes de continuar.',
         ];
     }
 }

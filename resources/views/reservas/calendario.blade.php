@@ -32,6 +32,20 @@
         /* Efectos para la foto */
         .hover-opacity-100:hover { opacity: 1 !important; }
         .transition-300 { transition: all 0.3s ease; }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f4; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #dbdfe9; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #b5b5c3; 
+        }
     </style>
 @endsection
 
@@ -130,6 +144,7 @@
     <i class="ki-outline ki-check fs-2"></i> <span id="text_btn_slots">Reservar</span>
 </button>
 
+
 {{-- MODAL DE CONFIRMACIÓN (Inteligente: Crear o Editar) --}}
 <div class="modal fade" id="modal_confirmar_reserva" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -153,6 +168,7 @@
                 </div>
                 
                 <div class="modal-body px-7 py-6 text-center">
+                    {{-- Tarjeta superior con fechas y horas --}}
                     <div class="bg-light-primary rounded p-5 mb-6">
                         <i class="ki-outline ki-calendar-add fs-4x text-primary mb-3 d-block"></i>
                         <h3 class="fw-bold text-gray-900 mb-1" id="ui_fecha">--/--/----</h3>
@@ -162,15 +178,51 @@
                         <div class="badge badge-primary fw-bold px-3 py-2" id="ui_total_slots">1 slot</div>
                     </div>
                     
-                    <div class="text-start">
+                    {{-- Textarea de Observaciones --}}
+                    <div class="text-start mb-6">
                         <label class="form-label fw-semibold fs-7">{{ __('Observaciones (Opcional)') }}</label>
-                        {{-- Pre-cargamos las observaciones si existen --}}
                         <textarea name="observaciones" class="form-control form-control-solid" rows="3" placeholder="{{ __('Ej: Necesitamos la red de voleibol...') }}">{{ $reservaAEditar->observaciones ?? '' }}</textarea>
                     </div>
+
+                    {{-- ======================================================= --}}
+                    {{-- CAJA DE NORMATIVA DE LECTURA OBLIGATORIA (SCROLL) --}}
+                    {{-- ======================================================= --}}
+                    @if(isset($instrucciones) && $instrucciones->is_active)
+                    <div class="text-start mt-8 pt-6 border-top border-gray-200">
+                        <label class="form-label fw-bold text-gray-900 fs-6 mb-3">
+                            <i class="ki-outline ki-document text-primary fs-4 me-1"></i>
+                            {{ $instrucciones->getTranslation('titulo', app()->getLocale()) }}
+                        </label>
+                        
+                        {{-- Caja con scroll (h-200px fuerza la altura) --}}
+                        <div class="bg-light rounded border border-gray-300 p-5 overflow-auto mb-4 custom-scrollbar" id="caja_normativa" style="height: 180px;">
+                            <div class="prose max-w-none fs-7 text-gray-700">
+                                {!! $instrucciones->getTranslation('contenido', app()->getLocale()) !!}
+                            </div>
+                        </div>
+
+                        {{-- Checkbox de Aceptación (Empieza bloqueado) --}}
+                        <div class="form-check form-check-custom form-check-solid form-check-success mb-2" id="contenedor_check">
+                            <input class="form-check-input" type="checkbox" name="acepta_normativa" id="check_normativa" required disabled>
+                            <label class="form-check-label fs-7 fw-semibold text-gray-800 cursor-pointer" for="check_normativa">
+                                {{ __('He leído y acepto la normativa de uso.') }}
+                            </label>
+                        </div>
+                        
+                        {{-- Mensaje de Ayuda (Rojo al inicio) --}}
+                        <div class="text-muted fs-8" id="texto_ayuda_normativa">
+                            <i class="ki-outline ki-arrow-down fs-7 me-1 text-danger"></i>
+                            <span class="text-danger">{{ __('Debes leer el documento (hacer scroll hasta el final) para poder aceptar.') }}</span>
+                        </div>
+                    </div>
+                    @endif
+                    {{-- ======================================================= --}}
+
                 </div>
                 
                 <div class="modal-footer border-top px-7 py-5 gap-2 justify-content-center">
                     <button type="button" class="btn btn-light rounded-pill px-6" data-bs-dismiss="modal">{{ __('Cancelar') }}</button>
+                    {{-- Si el usuario no marca la casilla, este botón no hará nada gracias al "required" del check --}}
                     <button type="submit" class="btn btn-primary rounded-pill px-8 fw-bold">
                         {{ isset($reservaAEditar) ? __('Guardar Cambios') : __('Confirmar Reserva') }}
                     </button>
@@ -215,7 +267,10 @@
 
     function refreshButtonUI() {
         const btn = document.getElementById('btn_confirmar_seleccion');
-        if (selectedSlots.length > 0) {
+        
+        const isModalOpen = document.body.classList.contains('modal-open');
+
+        if (selectedSlots.length > 0 && !isModalOpen) {
             const verbo = {{ isset($reservaAEditar) ? 'true' : 'false' }} ? '{{ __("Modificar a") }}' : '{{ __("Reservar") }}';
             document.getElementById('text_btn_slots').innerText = `${verbo} ${selectedSlots.length} slot(s)`;
             btn.classList.add('show');
@@ -223,6 +278,16 @@
             btn.classList.remove('show');
         }
     }
+
+    
+    document.addEventListener('show.bs.modal', function () {
+        const btn = document.getElementById('btn_confirmar_seleccion');
+        if(btn) btn.classList.remove('show');
+    });
+
+    document.addEventListener('hidden.bs.modal', function () {
+        refreshButtonUI(); 
+    });
 
     document.getElementById('btn_confirmar_seleccion').addEventListener('click', function() {
         selectedSlots.sort((a, b) => a.startTs - b.startTs);
@@ -366,6 +431,62 @@
             }
         });
         calendar.render();
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+        const modalReserva = document.getElementById('modal_confirmar_reserva'); // Capturamos el modal
+        const cajaNormativa = document.getElementById('caja_normativa');
+        const checkNormativa = document.getElementById('check_normativa');
+        const textoAyuda = document.getElementById('texto_ayuda_normativa');
+        const contenedorCheck = document.getElementById('contenedor_check');
+
+        if (modalReserva && cajaNormativa && checkNormativa) {
+            
+            // Función que desbloquea el checkbox
+            function habilitarCheckbox() {
+                if (checkNormativa.disabled) {
+                    checkNormativa.disabled = false;
+                    
+                    // Feedback visual de éxito
+                    if (textoAyuda) {
+                        textoAyuda.innerHTML = '<i class="ki-outline ki-check-circle fs-7 me-1 text-success"></i> <span class="text-success">{{ __("¡Gracias! Ya puedes marcar la casilla para confirmar.") }}</span>';
+                    }
+                    if (contenedorCheck) {
+                        contenedorCheck.classList.add('bg-light-success', 'px-3', 'py-2', 'rounded');
+                    }
+                }
+            }
+
+            // 1. CUANDO EL MODAL SE ABRE (Aquí ya tiene altura real)
+            modalReserva.addEventListener('shown.bs.modal', function () {
+                // Si el texto es corto y no necesita scroll, se habilita solo
+                if (cajaNormativa.scrollHeight <= cajaNormativa.clientHeight) {
+                    habilitarCheckbox();
+                }
+            });
+
+            // 2. CUANDO EL USUARIO HACE SCROLL
+            cajaNormativa.addEventListener('scroll', function () {
+                // Comprobamos si ha llegado al final (con margen de 2px)
+                if (cajaNormativa.scrollTop + cajaNormativa.clientHeight >= cajaNormativa.scrollHeight - 2) {
+                    habilitarCheckbox();
+                }
+            });
+
+            // 3. (OPCIONAL) RESETEAR AL CERRAR EL MODAL
+            // Si cancelan y vuelven a abrir, vuelve a estar bloqueado
+            modalReserva.addEventListener('hidden.bs.modal', function () {
+                checkNormativa.checked = false;
+                checkNormativa.disabled = true;
+                cajaNormativa.scrollTop = 0; // Volvemos el scroll arriba
+                
+                if (textoAyuda) {
+                    textoAyuda.innerHTML = '<i class="ki-outline ki-arrow-down fs-7 me-1 text-danger"></i> <span class="text-danger">{{ __("Debes leer el documento (hacer scroll hasta el final) para poder aceptar.") }}</span>';
+                }
+                if (contenedorCheck) {
+                    contenedorCheck.classList.remove('bg-light-success', 'px-3', 'py-2', 'rounded');
+                }
+            });
+        }
     });
 </script>
 @endsection

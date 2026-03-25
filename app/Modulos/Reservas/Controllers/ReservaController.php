@@ -13,6 +13,7 @@ use Illuminate\View\View;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use App\Models\TextoLegal;
 
 class ReservaController extends Controller
 {
@@ -39,15 +40,17 @@ class ReservaController extends Controller
 
         if ($editReservaId) {
             $reservaAEditar = Reserva::findOrFail($editReservaId);
-
-            // Permiso extra (por si alteran la URL manual)
             abort_unless(auth()->user()->asociaciones()->whereKey($reservaAEditar->asociacion_id)->exists(), 403);
 
             $asociacionId = $reservaAEditar->asociacion_id;
             $initialDate = Carbon::parse($reservaAEditar->start_at)->toDateString();
         }
 
-        return view('reservas.calendario', compact('espacio', 'minTime', 'maxTime', 'asociacionId', 'reservaAEditar', 'initialDate'));
+        $instrucciones = TextoLegal::where('slug', 'instrucciones-reserva')
+            ->where('is_active', true)
+            ->first();
+
+        return view('reservas.calendario', compact('espacio', 'minTime', 'maxTime', 'asociacionId', 'reservaAEditar', 'initialDate', 'instrucciones'));
     }
 
     public function disponibilidad(Request $request, Espacio $espacio, CalcularDisponibilidadAction $calcularDisponibilidad): JsonResponse

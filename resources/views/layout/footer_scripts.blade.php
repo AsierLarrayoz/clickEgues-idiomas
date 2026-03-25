@@ -17,12 +17,12 @@
 <footer class="border-top mt-auto py-4" style="background:#fff;">
     <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-3">
         <span class="text-muted fw-semibold" style="font-size:12px;">
-            &copy; {{ date('Y') }} · <span class="text-primary fw-bold">Click Egüés</span> · {{ __('Ayuntamiento del Valle de Egüés') }}
+            &copy; {{ date('Y') }} · <span class="text-primary fw-bold" href="">Click Egüés</span> · <a href="https://www.valledeegues.com/eu/">{{ __('Ayuntamiento del Valle de Egüés') }}</a>
         </span>
         <div class="d-flex gap-4">
-            <a href="#" class="text-muted text-hover-primary" style="font-size:12px;">{{ __('Privacidad') }}</a>
-            <a href="#" class="text-muted text-hover-primary" style="font-size:12px;">{{ __('Aviso Legal') }}</a>
-            <a href="#" class="text-muted text-hover-primary" style="font-size:12px;">{{ __('Accesibilidad') }}</a>
+            <a href="{{ route('admin.configuracion.textos_legales.show', 'politica-privacidad') }}" class="text-muted text-hover-primary" style="font-size:12px;">{{ __('Privacidad') }}</a>
+            <a href="{{ route('admin.configuracion.textos_legales.show', 'aviso-legal') }}" class="text-muted text-hover-primary" style="font-size:12px;">{{ __('Aviso Legal') }}</a>
+            <a href="{{ route('admin.configuracion.textos_legales.show', 'accesibilidad') }}" class="text-muted text-hover-primary" style="font-size:12px;">{{ __('Accesibilidad') }}</a>
         </div>
     </div>
 </footer>

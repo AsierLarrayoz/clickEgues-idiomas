@@ -18,6 +18,5 @@ class TextoLegal extends Model
         'is_active',
     ];
 
-    // Le decimos a Laravel que estos campos tienen varios idiomas
     public $translatable = ['titulo', 'contenido'];
 }
